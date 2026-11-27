@@ -6,6 +6,7 @@
   --color-ink: #191f28;
   --color-body: #333d4b;
   --color-sub: #4e5968;
+  --color-sub2: #6b7684;
   --color-mute: #8b95a1;
   --color-faint: #b0b8c1;
   --color-line: #e5e8eb;
@@ -32,6 +33,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  line-height: 1.2;
 }
 :focus-visible {
   outline: 2px solid var(--color-brand);

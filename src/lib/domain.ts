@@ -100,21 +100,21 @@ export const HARMONY_PASS = 80;
 
 export const BOOKING_STEPS = ["신청", "어울림 심사", "건물주 확인", "구청 허가", "제작과 설치", "광고 중"] as const;
 
-export const BOOKING_STATUS: Record<BookingStatus, { label: string; step: number; tone: "blue" | "green" | "red" | "grey" | "orange" }> = {
-  HARMONY_REVIEW: { label: "어울림 심사 중", step: 1, tone: "blue" },
+export const BOOKING_STATUS: Record<BookingStatus, { label: string; step: number; tone: "blue" | "teal" | "green" | "red" | "grey" | "orange" }> = {
+  HARMONY_REVIEW: { label: "어울림 심사 중", step: 1, tone: "teal" },
   REVISION_PROPOSED: { label: "수정 제안 도착", step: 1, tone: "orange" },
-  OWNER_REVIEW: { label: "건물주 확인 중", step: 2, tone: "blue" },
-  PERMIT: { label: "구청 허가 진행 중", step: 3, tone: "blue" },
-  INSTALL: { label: "제작과 설치 중", step: 4, tone: "blue" },
-  LIVE: { label: "광고 중", step: 5, tone: "green" },
-  ENDED: { label: "끝난 광고", step: 5, tone: "grey" },
+  OWNER_REVIEW: { label: "건물주 확인 중", step: 2, tone: "teal" },
+  PERMIT: { label: "구청 허가 중", step: 3, tone: "teal" },
+  INSTALL: { label: "제작과 설치 중", step: 4, tone: "teal" },
+  LIVE: { label: "광고 중", step: 5, tone: "blue" },
+  ENDED: { label: "광고 종료", step: 6, tone: "grey" },
   REJECTED: { label: "거절됨", step: 2, tone: "red" },
   CANCELLED: { label: "취소됨", step: 0, tone: "grey" },
 };
 
-export const WALL_STATUS: Record<WallStatus, { label: string; tone: "blue" | "green" | "red" | "grey" | "orange" }> = {
-  REVIEW: { label: "검토 중", tone: "blue" },
-  LISTED: { label: "등록됨", tone: "green" },
+export const WALL_STATUS: Record<WallStatus, { label: string; tone: "blue" | "teal" | "green" | "red" | "grey" | "orange" }> = {
+  REVIEW: { label: "검토 중", tone: "teal" },
+  LISTED: { label: "공개 중", tone: "green" },
   REJECTED: { label: "반려됨", tone: "red" },
   PAUSED: { label: "쉬는 중", tone: "grey" },
 };
@@ -145,4 +145,13 @@ export function fmtRange(a: Date, b: Date) {
 }
 export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
-export const AD_STEPS = ["파일과 조건", "벽 고르기", "자리 확인", "결제"] as const;
+export const AD_STEPS = ["파일 올리기", "조건 고르기", "벽 고르기", "자리 확인", "결제"] as const;
+
+/** 벽을 정하기 전, 상품 크기와 파일 비율만으로 본 광고 크기 */
+export function tierSize(tier: SizeTier, fileW: number, fileH: number) {
+  const aspect = fileW / fileH;
+  const w = Math.sqrt(TIERS[tier].areaM2 * aspect);
+  return { widthM: Math.round(w * 10) / 10, heightM: Math.round((w / aspect) * 10) / 10 };
+}
+const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+export const fmtLong = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;

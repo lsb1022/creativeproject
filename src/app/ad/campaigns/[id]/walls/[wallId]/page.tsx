@@ -1,49 +1,56 @@
 import { and, eq } from "drizzle-orm";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IconHand } from "@/components/icons";
 import { Map } from "@/components/Map";
-import { Badge, Card, LinkButton, Notice, PageHead, Row, Stat, Stepper } from "@/components/ui";
+import { Button, Card, LinkButton, Notice, PageHead, Stat, Stepper } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
-import { AD_STEPS, addDays, count, man, manwon, TIERS, wallConditions, ZONING } from "@/lib/domain";
+import { AD_STEPS, addDays, man, manwon, TIERS } from "@/lib/domain";
 import { offer } from "@/lib/offers";
 
-export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[id]/walls/[wallId]">) {
+export default async function WallDetail({ params, searchParams }: PageProps<"/ad/campaigns/[id]/walls/[wallId]">) {
   const user = await requireUser("ADVERTISER");
   const { id, wallId } = await params;
+  const front = (await searchParams).view === "front";
   const c = await db.query.campaigns.findFirst({ where: and(eq(campaigns.id, id), eq(campaigns.advertiserId, user.id)) });
   const w = await db.query.walls.findFirst({ where: and(eq(walls.id, wallId), eq(walls.status, "LISTED")) });
   if (!c || !w) notFound();
   const taken = (await busyWallIds(c.startDate, addDays(c.startDate, c.weeks * 7 - 1))).has(w.id);
   const o = offer(c, w);
+  const tab = (on: boolean) => `grid h-11 w-[88px] place-items-center rounded-[10px] text-[17px] font-bold ${on ? "bg-ink text-white" : "text-sub"}`;
   return (
-    <div>
-      <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요." back={`/ad/campaigns/${c.id}/walls`} right={<Stepper steps={AD_STEPS} current={2} />} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} showZone outline label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="rounded-[24px]" />
-        <div className="space-y-4">
-          <Card>
-            <h2 className="text-xl font-bold">{w.facing}</h2>
-            <div className="mt-4 flex gap-2">
-              <Stat label={`${c.weeks}주 노출`} value={`${man(o.exposure)} 회`} />
-              <Stat label="예상 어울림" value={`${o.estHarmony}점`} />
-              <Stat label="총비용" value={manwon(o.total)} />
-            </div>
-            <div className="mt-4 divide-y divide-line border-t border-line">
-              <Row label="건물">{w.floors}층, {ZONING[w.zoning].label}</Row>
-              <Row label="벽 크기">{w.wallWidthM} × {w.wallHeightM}m</Row>
-              <Row label="하루 보행량">{count(w.dailyFootfall)}명</Row>
-            </div>
-            {o.size.shrunk && <p className="mt-3 text-sm text-[#c96a00]">벽 구역과 허가 기준에 맞춰 광고 크기를 줄였어요.</p>}
-            <div className="mt-4 flex flex-wrap gap-2">{wallConditions(w).map((k) => <Badge key={k.label} tone="green">{k.label}</Badge>)}</div>
-          </Card>
-          <Map className="h-56" points={[{ id: w.id, lat: w.lat, lng: w.lng, label: w.name }]} zoom={16} />
-          {taken ? <Notice tone="orange">그 기간에는 이미 다른 광고가 잡혀 있어요.</Notice> : <LinkButton href={`/ad/campaigns/${c.id}/apply/${w.id}`} size="lg" block>이 벽으로 신청</LinkButton>}
-          <LinkButton href={`/ad/campaigns/${c.id}/walls`} kind="ghost" block>다른 벽 보기</LinkButton>
-        </div>
+    <form action={`/ad/campaigns/${c.id}/apply/${w.id}`}>
+      <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요. 광고를 끌어서 옮길 수 있어요." back={`/ad/campaigns/${c.id}/walls`} right={<Stepper steps={AD_STEPS} current={3} />} />
+      <div className="flex gap-6">
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} outline showZone={front} movable label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl">
+          <div className="absolute left-4 top-4 flex gap-1 rounded-[14px] bg-white p-[5px] shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
+            <Link href="?" scroll={false} className={tab(!front)}>사진</Link>
+            <Link href="?view=front" scroll={false} className={tab(front)}>정면</Link>
+          </div>
+          {front && <span className="absolute right-4 top-4 rounded-full bg-white px-3 py-2 text-[13px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]">광고 구역 {w.zoneWidthM} × {w.zoneHeightM}m</span>}
+          <span className="pointer-events-none absolute bottom-[26px] left-1/2 flex h-[38px] w-[260px] -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]"><IconHand size={18} />끌어서 자리 옮기기</span>
+        </WallPreview>
+        <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4">
+          <h2 className="text-[22px] font-bold">{w.facing}</h2>
+          <div className="flex gap-3">
+            <Stat tall label={`${c.weeks}주 노출`} value={`${man(o.exposure)} 회`} />
+            <Stat tall label="어울림" value={`${o.estHarmony}점`} />
+            <Stat tall label="총비용" value={manwon(o.total)} />
+          </div>
+          <div className="relative h-60 overflow-hidden rounded-2xl">
+            <Map className="h-60" points={[{ id: w.id, lat: w.lat, lng: w.lng, label: w.name }]} zoom={16} />
+          </div>
+          {o.size.shrunk && <p className="text-[14px] text-[#c96a00]">벽 구역과 허가 기준에 맞춰 광고 크기를 줄였어요.</p>}
+          <div className="mt-auto flex flex-col gap-4">
+            {taken ? <Notice tone="orange">그 기간에는 이미 다른 광고가 잡혀 있어요.</Notice> : <Button block>이 벽으로 신청</Button>}
+            <LinkButton href={`/ad/campaigns/${c.id}/walls`} kind="ghost" block>다른 벽 보기</LinkButton>
+          </div>
+        </Card>
       </div>
-    </div>
+    </form>
   );
 }

@@ -4,22 +4,24 @@ import { logout } from "@/app/actions";
 import { db } from "@/db";
 import { notifications, type Role } from "@/db/schema";
 import { currentUser, HOME } from "@/lib/auth";
+import { IconBell, IconUser } from "./icons";
+import { NavLinks } from "./NavLinks";
 
-const NAV: Record<Role, { href: string; label: string }[]> = {
+const NAV: Record<Role, { href: string; label: string; match: string[] }[]> = {
   ADVERTISER: [
-    { href: "/ad", label: "홈" },
-    { href: "/ad/new", label: "광고 올리기" },
-    { href: "/walls", label: "벽 탐색" },
+    { href: "/ad", label: "홈", match: ["/ad"] },
+    { href: "/ad/new", label: "광고 올리기", match: ["/ad/new", "/ad/campaigns"] },
+    { href: "/walls", label: "벽 탐색", match: ["/walls"] },
   ],
   OWNER: [
-    { href: "/owner", label: "홈" },
-    { href: "/owner/walls/new", label: "벽 등록" },
-    { href: "/owner/revenue", label: "수익" },
+    { href: "/owner", label: "홈", match: ["/owner"] },
+    { href: "/owner/walls/new", label: "벽 등록", match: ["/owner/walls"] },
+    { href: "/owner/revenue", label: "수익", match: ["/owner/revenue"] },
   ],
   ADMIN: [
-    { href: "/admin", label: "벽 검토" },
-    { href: "/admin/harmony", label: "어울림 심사" },
-    { href: "/admin/install", label: "설치 진행" },
+    { href: "/admin", label: "벽 검토", match: ["/admin"] },
+    { href: "/admin/harmony", label: "어울림 심사", match: ["/admin/harmony"] },
+    { href: "/admin/install", label: "설치 진행", match: ["/admin/install"] },
   ],
 };
 
@@ -30,29 +32,28 @@ export async function Header() {
     : 0;
   return (
     <header className="sticky top-0 z-40 h-20 bg-white">
-      <div className="mx-auto flex h-full max-w-[1312px] items-center justify-between px-6">
-        <Link href={user ? HOME[user.role] : "/"} className="text-[26px] font-bold tracking-tight text-brand">WALLIT</Link>
-        {user && (
-          <nav className="flex gap-10 text-[15px]">
-            {NAV[user.role].map((n) => (
-              <Link key={n.href} href={n.href} className="font-medium text-sub hover:text-ink">{n.label}</Link>
-            ))}
-          </nav>
+      <div className="relative mx-auto flex h-full max-w-[1440px] items-center justify-between px-16">
+        <Link href={user ? HOME[user.role] : "/"} className="text-[30px] font-bold text-brand">WALLIT</Link>
+        {user && <NavLinks items={NAV[user.role]} />}
+        {user ? (
+          <div className="flex items-center gap-5">
+            <Link href="/support" className="px-2 py-3 text-[15px] font-medium text-sub hover:text-ink">고객센터</Link>
+            <Link href="/notifications" aria-label="알림" className="relative grid size-7 place-items-center text-sub hover:text-ink">
+              <IconBell size={24} />
+              {unread > 0 && <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-danger" />}
+            </Link>
+            <details className="relative">
+              <summary aria-label="내 계정" className="grid size-10 cursor-pointer list-none place-items-center rounded-full bg-fill text-sub [&::-webkit-details-marker]:hidden"><IconUser size={22} strokeWidth={1.8} /></summary>
+              <div className="absolute right-0 top-12 w-56 rounded-2xl bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+                <p className="px-3 py-2 text-[15px] font-bold text-ink">{user.name}</p>
+                <p className="px-3 pb-2 text-[13px] text-mute">{user.email}</p>
+                <form action={logout}><button className="w-full rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-sub hover:bg-fill">로그아웃</button></form>
+              </div>
+            </details>
+          </div>
+        ) : (
+          <Link href="/login" className="px-2 py-3 text-[15px] font-medium text-sub hover:text-ink">로그인</Link>
         )}
-        <div className="flex items-center gap-4 text-sm">
-          {user ? (
-            <>
-              <Link href="/notifications" aria-label="알림" className="relative grid size-10 place-items-center rounded-full hover:bg-fill">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10Z" stroke="#333d4b" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 19a2 2 0 0 0 4 0" stroke="#333d4b" strokeWidth="1.8" strokeLinecap="round" /></svg>
-                {unread > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-danger" />}
-              </Link>
-              <span className="font-medium text-body">{user.name}</span>
-              <form action={logout}><button className="text-mute hover:text-ink">로그아웃</button></form>
-            </>
-          ) : (
-            <Link href="/login" className="font-semibold text-body">로그인</Link>
-          )}
-        </div>
       </div>
     </header>
   );

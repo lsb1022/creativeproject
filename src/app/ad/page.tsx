@@ -1,54 +1,62 @@
 import { desc, eq } from "drizzle-orm";
-import Image from "next/image";
 import Link from "next/link";
-import { Badge, Empty, LinkButton, PageHead } from "@/components/ui";
+import { IconChevronRight, IconImage } from "@/components/icons";
+import { Badge, LinkButton, PageHead } from "@/components/ui";
+import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { BOOKING_STATUS, fmtRange, manwon, TIERS } from "@/lib/domain";
+import { BOOKING_STATUS, fmtRange, man, TIERS } from "@/lib/domain";
 
 export default async function AdHome() {
   const user = await requireUser("ADVERTISER");
-  const list = await db.query.campaigns.findMany({
-    where: eq(campaigns.advertiserId, user.id),
-    orderBy: desc(campaigns.createdAt),
-    with: { bookings: { with: { wall: true } } },
-  });
+  const list = await db.query.campaigns.findMany({ where: eq(campaigns.advertiserId, user.id), orderBy: desc(campaigns.createdAt), with: { bookings: { with: { wall: true } } } });
+  const rows = list.flatMap((c) => c.bookings.map((b) => ({ c, b })));
+  const active = rows.filter((r) => !["ENDED", "REJECTED", "CANCELLED"].includes(r.b.status));
+  const past = rows.filter((r) => ["ENDED", "REJECTED", "CANCELLED"].includes(r.b.status));
+  const drafts = list.filter((c) => c.bookings.length === 0);
+  const item = ({ c, b }: (typeof rows)[number], pastRow: boolean) => (
+    <Link key={b.id} href={`/ad/bookings/${b.id}`} className="flex h-[120px] items-center gap-5 rounded-[20px] bg-white p-4 hover:bg-[#fcfdfe]">
+      <WallPreview photoUrl={b.wall.photoUrl} photoW={b.wall.photoW} photoH={b.wall.photoH} quad={b.wall.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (b.wall.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (b.wall.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} className="!aspect-auto h-[88px] w-[140px] shrink-0 rounded-xl" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[19px] font-bold">{c.brand}</div>
+        <div className="mt-1.5 truncate text-[15px] text-sub">{pastRow ? `${fmtRange(b.startDate, b.endDate)}   노출 ${man(b.exposure)} 회` : `${b.wall.name}   ${TIERS[c.sizeTier].label}   ${fmtRange(b.startDate, b.endDate)}`}</div>
+      </div>
+      <Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge>
+      <IconChevronRight size={24} className="text-mute" />
+    </Link>
+  );
   return (
     <div>
-      <PageHead title="내 광고" right={<LinkButton href="/ad/new">새 광고 올리기</LinkButton>} />
-      {list.length === 0 ? (
-        <Empty>아직 올린 광고가 없어요.</Empty>
-      ) : (
-        <ul className="space-y-4">
-          {list.map((c) => (
-            <li key={c.id} className="rounded-card bg-white p-6">
-              <div className="flex gap-5">
-                <div className="relative h-32 w-[92px] shrink-0 overflow-hidden rounded-ctl bg-fill"><Image src={c.fileUrl} alt="" fill sizes="92px" className="object-cover" unoptimized={c.fileUrl.startsWith("/api/")} /></div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-xl font-bold">{c.brand}</h2>
-                    <LinkButton href={`/ad/campaigns/${c.id}/walls`} kind="weak" size="sm">벽 고르기</LinkButton>
-                  </div>
-                  <p className="mt-1 text-sm text-sub">{TIERS[c.sizeTier].label} {c.district} 주변, {c.weeks}주, {manwon(c.budget)} 이내</p>
-                  {c.bookings.length > 0 && (
-                    <ul className="mt-4 divide-y divide-line border-t border-line">
-                      {c.bookings.map((b) => (
-                        <li key={b.id}>
-                          <Link href={`/ad/bookings/${b.id}`} className="flex items-center justify-between gap-4 py-3 hover:text-brand">
-                            <span className="text-[15px] font-medium">{b.wall.name}</span>
-                            <span className="flex items-center gap-3 text-sm text-sub">{fmtRange(b.startDate, b.endDate)}<Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge></span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+      <PageHead title={`진행 중인 광고 ${active.length}건`} sub="광고를 눌러 진행 상황을 보거나, 오른쪽에서 새 광고를 올리세요." />
+      <div className="flex items-start gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          {active.map((r) => item(r, false))}
+          {drafts.map((c) => (
+            <Link key={c.id} href={`/ad/campaigns/${c.id}`} className="flex h-[120px] items-center gap-5 rounded-[20px] bg-white p-4 hover:bg-[#fcfdfe]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="grid h-[88px] w-[140px] shrink-0 place-items-center rounded-xl bg-bg"><img src={c.fileUrl} alt="" className="h-[76px] rounded-sm" /></span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[19px] font-bold">{c.brand}</div>
+                <div className="mt-1.5 truncate text-[15px] text-sub">{c.district} 주변   {TIERS[c.sizeTier].label}   아직 신청 전이에요</div>
               </div>
-            </li>
+              <Badge tone="grey">벽 고르는 중</Badge>
+              <IconChevronRight size={24} className="text-mute" />
+            </Link>
           ))}
-        </ul>
-      )}
+          {active.length + drafts.length === 0 && <div className="grid h-[120px] place-items-center rounded-[20px] bg-white text-[17px] text-mute">진행 중인 광고가 없어요.</div>}
+          {past.length > 0 && <h2 className="text-[18px] font-bold text-sub">지난 광고</h2>}
+          {past.map((r) => item(r, true))}
+        </div>
+        <div className="flex h-[600px] w-[468px] shrink-0 flex-col rounded-3xl bg-white p-6">
+          <div className="flex flex-1 flex-col items-center justify-center gap-[18px] pb-[26px]">
+            <span className="grid size-24 place-items-center rounded-full bg-brand-weak text-brand"><IconImage size={44} /></span>
+            <p className="text-[24px] font-bold">새 광고 올리기</p>
+            <p className="text-[16px] text-sub">파일만 올리면 벽을 추천해요</p>
+          </div>
+          <LinkButton href="/ad/new" size="lg" block>광고 파일 올리기</LinkButton>
+        </div>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { adCorners, homography, matrix3d, type Pt } from "@/lib/geometry";
+import { IconHand } from "./icons";
 
 type Props = {
   photoUrl: string;
@@ -21,12 +22,13 @@ type Props = {
   /** 켜면 광고를 끌어 옮길 수 있고, posU posV 를 폼 값으로 낸다 */
   movable?: boolean;
   className?: string;
+  children?: React.ReactNode;
 };
 
 const BASE = 600;
 
 /** 벽 사진 위에 광고를 벽의 기울기대로 눕혀서, 벽에 칠한 것처럼 보여준다. */
-export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, className }: Props) {
+export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [pos, setPos] = useState<[number, number]>([posU, posV]);
@@ -90,10 +92,16 @@ export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, 
         </svg>
       )}
       {label && corners && (
-        <span className="pointer-events-none absolute -translate-x-full -translate-y-full whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-xs font-semibold text-white" style={{ left: corners[1][0], top: corners[1][1] - 8 }}>
+        <span className="pointer-events-none absolute -translate-x-full whitespace-nowrap rounded-full bg-brand px-2.5 py-1.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.18)]" style={{ left: corners[1][0] - 4, top: corners[1][1] + 6 }}>
           {label}
         </span>
       )}
+      {movable && corners && (
+        <span className="pointer-events-none absolute grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink text-white shadow-[0_2px_8px_rgba(0,0,0,0.25)]" style={{ left: (corners[2][0] + corners[3][0]) / 2, top: (corners[2][1] + corners[3][1]) / 2 }}>
+          <IconHand size={20} />
+        </span>
+      )}
+      {children}
       {movable && (
         <>
           <input type="hidden" name="posU" value={pos[0].toFixed(3)} />

@@ -60,18 +60,9 @@ export async function markAllRead() {
 
 /* ───────── 광고주 ───────── */
 
-export async function createCampaign(f: FormData) {
+/** 파일을 올리면 기본 조건으로 캠페인을 만들고 조건 화면으로 넘긴다 */
+export async function uploadAd(f: FormData) {
   const user = await requireUser("ADVERTISER");
-  const brand = str(f, "brand");
-  const locationLine = str(f, "locationLine");
-  const qrUrl = str(f, "qrUrl");
-  const startDate = new Date(str(f, "startDate"));
-  const tier = str(f, "sizeTier") as SizeTier;
-  if (!brand) fail("/ad/new", "브랜드 이름을 넣어주세요.");
-  if (!locationLine || !/^https?:\/\//.test(qrUrl)) fail("/ad/new", "가게 위치 문구와 QR 주소는 꼭 필요해요.");
-  if (!(tier in TIERS) || Number.isNaN(startDate.getTime())) fail("/ad/new", "크기와 시작일을 골라주세요.");
-  if (startDate < addDays(new Date(), 13)) fail("/ad/new", "허가에 시간이 걸려서 2주 뒤부터 시작할 수 있어요.");
-
   const file = f.get("file");
   let img;
   try {
@@ -80,15 +71,40 @@ export async function createCampaign(f: FormData) {
   } catch (e) {
     return fail("/ad/new", (e as Error).message);
   }
+  const replace = str(f, "campaignId");
+  if (replace) {
+    const own = await db.query.campaigns.findFirst({ where: and(eq(campaigns.id, replace), eq(campaigns.advertiserId, user.id)) });
+    if (own) {
+      await db.update(campaigns).set({ fileUrl: img.url, fileName: img.name, fileW: img.width, fileH: img.height, toneHex: img.toneHex }).where(eq(campaigns.id, own.id));
+      redirect(`/ad/campaigns/${own.id}`);
+    }
+  }
+  const brand = (img.name.replace(/\.[^.]+$/, "").split(/[-_ ]/)[0] || "새 광고").toUpperCase();
   const [c] = await db
     .insert(campaigns)
     .values({
-      advertiserId: user.id, brand, category: str(f, "category"), fileUrl: img.url, fileName: img.name, fileW: img.width, fileH: img.height,
-      toneHex: img.toneHex, sizeTier: tier, locationLine, qrUrl, district: str(f, "district"), startDate, weeks: Math.max(4, num(f, "weeks")),
-      budget: num(f, "budget") * 10_000,
+      advertiserId: user.id, brand, category: "패션, 뷰티", fileUrl: img.url, fileName: img.name, fileW: img.width, fileH: img.height, toneHex: img.toneHex,
+      sizeTier: "M", locationLine: "", qrUrl: "", district: "홍대입구역", startDate: addDays(new Date(new Date().toDateString()), 21), weeks: 4, budget: 9_000_000,
     })
     .returning();
-  redirect(`/ad/campaigns/${c.id}/walls`);
+  redirect(`/ad/campaigns/${c.id}`);
+}
+
+export async function updateCampaign(f: FormData) {
+  const user = await requireUser("ADVERTISER");
+  const c = await db.query.campaigns.findFirst({ where: and(eq(campaigns.id, str(f, "campaignId")), eq(campaigns.advertiserId, user.id)) });
+  if (!c) redirect("/ad");
+  const back = `/ad/campaigns/${c.id}`;
+  const locationLine = str(f, "locationLine");
+  let qrUrl = str(f, "qrUrl");
+  if (qrUrl && !/^https?:\/\//.test(qrUrl)) qrUrl = "https://" + qrUrl;
+  const startDate = new Date(str(f, "startDate"));
+  const tier = str(f, "sizeTier") as SizeTier;
+  if (!locationLine || !/^https?:\/\/[^\s.]+\.[^\s]+/.test(qrUrl)) fail(back, "가게 위치 문구와 QR 주소는 꼭 필요해요.");
+  if (!(tier in TIERS) || Number.isNaN(startDate.getTime())) fail(back, "크기와 시작일을 골라주세요.");
+  if (startDate < addDays(new Date(), 13)) fail(back, "허가에 시간이 걸려서 2주 뒤부터 시작할 수 있어요.");
+  await db.update(campaigns).set({ locationLine, qrUrl, startDate, sizeTier: tier, district: str(f, "district"), weeks: Math.max(4, num(f, "weeks") || 4), budget: Math.max(100, num(f, "budget")) * 10_000 }).where(eq(campaigns.id, c.id));
+  redirect(`${back}/walls`);
 }
 
 export async function createBooking(f: FormData) {
@@ -98,7 +114,7 @@ export async function createBooking(f: FormData) {
   if (!campaign || !wall) redirect("/ad");
   const back = `/ad/campaigns/${campaign.id}/apply/${wall.id}`;
   if (wall.status !== "LISTED" || !isLegal(wall) || !wall.adQuad) fail(back, "지금은 신청할 수 없는 벽이에요.");
-  if (f.get("agree") !== "on") fail(back, "안내를 확인하고 동의해주세요.");
+  if (!campaign.locationLine || !campaign.qrUrl) fail(`/ad/campaigns/${campaign.id}`, "가게 위치 문구와 QR 주소를 먼저 넣어주세요.");
   const end = addDays(campaign.startDate, campaign.weeks * 7 - 1);
   if ((await busyWallIds(campaign.startDate, end)).has(wall.id)) fail(back, "그 기간에는 이미 다른 광고가 잡혀 있어요.");
 

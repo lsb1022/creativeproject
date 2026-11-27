@@ -1,19 +1,19 @@
 import { desc, eq } from "drizzle-orm";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cancelBooking, respondRevision } from "@/app/actions";
+import { IconBell, IconCheck } from "@/components/icons";
 import { ImageInput } from "@/components/ImageInput";
-import { Badge, Button, Card, Notice, PageHead, Row, Stepper } from "@/components/ui";
+import { Badge, Button, Card, LinkButton, Notice, PageHead } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { bookings, harmonyReviews } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { BOOKING_STATUS, BOOKING_STEPS, count, fmtDate, fmtRange, HARMONY_ITEMS, HARMONY_PASS, won } from "@/lib/domain";
+import { BOOKING_STATUS, BOOKING_STEPS, fmtLong, HARMONY_ITEMS, HARMONY_PASS, TIERS } from "@/lib/domain";
 
 export default async function BookingPage({ params, searchParams }: PageProps<"/ad/bookings/[id]">) {
   const user = await requireUser("ADVERTISER");
   const { id } = await params;
-  const { done, error } = await searchParams;
+  const { error } = await searchParams;
   const b = await db.query.bookings.findFirst({ where: eq(bookings.id, id), with: { campaign: true, wall: true, reviews: { orderBy: desc(harmonyReviews.createdAt), limit: 1 } } });
   if (!b || b.campaign.advertiserId !== user.id) notFound();
   const st = BOOKING_STATUS[b.status];
@@ -21,40 +21,48 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   const w = b.wall;
   const frac = { fracW: Math.min(1, b.adWidthM / (w.zoneWidthM ?? b.adWidthM)), fracH: Math.min(1, b.adHeightM / (w.zoneHeightM ?? b.adHeightM)) };
   const closed = b.status === "REJECTED" || b.status === "CANCELLED";
+  const cancellable = ["HARMONY_REVIEW", "REVISION_PROPOSED", "OWNER_REVIEW"].includes(b.status);
+  const head: Record<string, [string, string]> = {
+    HARMONY_REVIEW: ["신청했어요.", "어울림 심사부터 시작해요. 결과는 알림으로 알려드려요."],
+    REVISION_PROPOSED: ["시안을 확인해주세요.", "어울림 심사에서 수정 제안이 왔어요."],
+    OWNER_REVIEW: ["신청했어요.", `건물주가 ${b.ownerDeadline ? fmtLong(b.ownerDeadline) : "곧"}까지 답해요. 승인되면 알림으로 알려드려요.`],
+    PERMIT: ["건물주가 승인했어요.", "구청 허가를 신청했어요. 허가가 나면 제작을 시작해요."],
+    INSTALL: ["허가가 났어요.", "광고를 만들고 설치하는 중이에요."],
+    LIVE: ["광고 중이에요.", `${fmtLong(b.endDate)}까지 걸려 있어요.`],
+    ENDED: ["광고가 끝났어요.", "철거를 마쳤어요."],
+    REJECTED: ["건물주가 거절했어요.", `${b.rejectReason ?? ""} 결제한 금액은 전부 돌려드렸어요.`],
+    CANCELLED: ["취소한 신청이에요.", "결제한 금액은 전부 돌려드렸어요."],
+  };
   return (
     <div>
-      <PageHead title={w.name} sub={`${b.campaign.brand}, ${fmtRange(b.startDate, b.endDate)}`} back="/ad" right={<Badge tone={st.tone}>{st.label}</Badge>} />
-      {done && <div className="mb-6"><Notice tone="green">신청했어요. 어울림 심사부터 시작해요.</Notice></div>}
+      <PageHead title={head[b.status][0]} sub={head[b.status][1]} />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
-      {!closed && <div className="mb-6 overflow-x-auto"><Stepper steps={BOOKING_STEPS} current={b.status === "ENDED" ? 6 : st.step} /></div>}
-      {b.status === "REJECTED" && <div className="mb-6"><Notice tone="red">건물주가 거절했어요 ({b.rejectReason}). 결제한 금액은 전부 돌려드렸어요.</Notice></div>}
-      {b.status === "CANCELLED" && <div className="mb-6"><Notice tone="grey">취소한 신청이에요. 결제한 금액은 전부 돌려드렸어요.</Notice></div>}
 
       {b.status === "REVISION_PROPOSED" && review && (
         <Card className="mb-6">
           <div className="flex items-start justify-between gap-6">
             <div>
-              <h2 className="text-xl font-bold">{review.revisedFileUrl ? "건물에 맞게 고쳐봤어요. 이건 어때요?" : "시안을 조금 고쳐주세요"}</h2>
-              <p className="mt-1 text-[15px] text-sub">어울림 심사 {review.total}점, 기준 {HARMONY_PASS}점{review.note ? `. ${review.note}` : ""}</p>
+              <h2 className="text-[22px] font-bold">{review.revisedFileUrl ? "건물에 맞게 고쳐봤어요. 이건 어때요?" : "시안을 조금 고쳐주세요"}</h2>
+              <p className="mt-1.5 text-[15px] text-sub">어울림 심사 {review.total}점, 기준 {HARMONY_PASS}점{review.note ? `. ${review.note}` : ""}</p>
             </div>
             <Badge tone="orange">{review.total}점</Badge>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            {HARMONY_ITEMS.map((i) => <span key={i.key} className="rounded-lg bg-bg px-3 py-2 text-body">{i.label} <b>{review[i.key]} / 5</b></span>)}
+          <div className="mt-4 flex flex-wrap gap-2 text-[14px]">
+            {HARMONY_ITEMS.map((i) => <span key={i.key} className="rounded-xl bg-bg px-3 py-2.5 text-body">{i.label} <b>{review[i.key]} / 5</b></span>)}
           </div>
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div className="mt-5 grid grid-cols-2 gap-5">
             <div>
-              <p className="label">올린 시안</p>
-              <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} className="rounded-card" />
+              <p className="mb-2 text-[14px] font-medium text-sub">올린 시안</p>
+              <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} className="rounded-2xl" />
             </div>
             {review.revisedFileUrl && (
               <div>
-                <p className="label">운영자가 고친 시안</p>
-                <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={review.revisedFileUrl} {...frac} posU={b.posU} posV={b.posV} className="rounded-card" />
+                <p className="mb-2 text-[14px] font-medium text-sub">운영자가 고친 시안</p>
+                <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={review.revisedFileUrl} {...frac} posU={b.posU} posV={b.posV} className="rounded-2xl" />
               </div>
             )}
           </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid grid-cols-2 gap-5">
             {review.revisedFileUrl && (
               <form action={respondRevision}>
                 <input type="hidden" name="bookingId" value={b.id} />
@@ -72,34 +80,38 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} className="rounded-[24px]" />
-        <div className="space-y-4">
-          <Card>
-            <div className="flex gap-4">
-              <div className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-lg bg-fill"><Image src={b.fileUrl} alt="" fill sizes="68px" className="object-cover" unoptimized={b.fileUrl.startsWith("/api/")} /></div>
-              <div className="min-w-0 flex-1 divide-y divide-line">
-                <Row label="크기">{b.adWidthM} × {b.adHeightM}m</Row>
-                <Row label="예상 노출">{count(b.exposure)}회</Row>
-                <Row label="어울림">{b.harmonyScore ? `${b.harmonyScore}점` : `예상 ${b.estHarmony}점`}</Row>
-              </div>
+      <div className="flex gap-6">
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} outline label={`${TIERS[b.campaign.sizeTier].label} ${b.adWidthM} × ${b.adHeightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl" />
+        <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-[18px]">
+          <div><Badge tone={st.tone}>{st.label}</Badge></div>
+          <h2 className="text-[22px] font-bold">진행은 WALLIT이 챙길게요.</h2>
+          <ol className="flex flex-col gap-4">
+            {BOOKING_STEPS.map((s, i) => {
+              const done = !closed && i < st.step;
+              const now = !closed && i === st.step;
+              return (
+                <li key={s} className="flex h-6 items-center gap-3">
+                  <span className={`grid size-6 place-items-center rounded-full ${done ? "bg-brand text-white" : now ? "border-2 border-brand bg-white" : "bg-fill"}`}>{done && <IconCheck size={14} strokeWidth={3} />}</span>
+                  <span className={`text-[16px] ${now ? "font-bold text-ink" : done ? "text-ink" : "text-sub2"}`}>{s}</span>
+                  {now && b.status === "OWNER_REVIEW" && b.ownerDeadline && <span className="text-[14px] text-brand">{fmtLong(b.ownerDeadline)}까지</span>}
+                </li>
+              );
+            })}
+          </ol>
+          <div className="flex h-[74px] items-center gap-3 rounded-2xl bg-brand-weak px-[18px] text-brand-strong">
+            <IconBell size={24} />
+            <div className="text-[15px]">
+              <p className="font-bold">{b.installer ? `설치 업체: ${b.installer}` : "설치 일정이 나오면"}</p>
+              <p className="mt-0.5 font-medium">알림으로 바로 알려드려요</p>
             </div>
-          </Card>
-          <Card>
-            <div className="divide-y divide-line">
-              <Row label="공간 이용료">{won(b.spaceFee)}</Row>
-              <Row label="광고 제작">{won(b.productionFee)}</Row>
-              <Row label="허가, 설치, 철거">{won(b.permitFee)}</Row>
-              <Row label="서비스 이용료">{won(b.serviceFee)}</Row>
-              <Row label="총비용"><b className="text-brand-strong">{won(b.total)}</b></Row>
-            </div>
-          </Card>
-          {b.status === "OWNER_REVIEW" && b.ownerDeadline && <Notice>건물주 답변 마감은 {fmtDate(b.ownerDeadline)}이에요.</Notice>}
-          {b.installer && <Notice tone="grey">설치 업체: {b.installer}</Notice>}
-          {["HARMONY_REVIEW", "REVISION_PROPOSED", "OWNER_REVIEW"].includes(b.status) && (
-            <form action={cancelBooking}><input type="hidden" name="bookingId" value={b.id} /><Button kind="ghost" block>신청 취소하고 환불받기</Button></form>
-          )}
-        </div>
+          </div>
+          <div className="mt-auto flex flex-col gap-[18px] pb-16">
+            <LinkButton href="/ad" block>홈으로</LinkButton>
+            {cancellable && (
+              <form action={cancelBooking}><input type="hidden" name="bookingId" value={b.id} /><button className="text-[15px] font-medium text-sub2 underline underline-offset-2">신청 취소하기</button></form>
+            )}
+          </div>
+        </Card>
       </div>
     </div>
   );

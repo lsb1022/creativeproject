@@ -17,7 +17,7 @@ export function ExposureDialog({ footfall, footfallSource, viewRatePct, viewRate
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand">
+      <button type="button" onClick={() => ref.current?.showModal()} className="inline-flex items-center gap-[5px] text-[14px] font-medium text-brand-strong">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" /><path d="M8 7.2v4M8 4.8v.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         노출은 어떻게 계산하나요?
       </button>

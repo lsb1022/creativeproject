@@ -20,8 +20,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<div className="h-20 bg-white" />}>
           <Header />
         </Suspense>
-        <main className="mx-auto w-full max-w-[1312px] flex-1 px-6 py-10">
-          <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-white" />}>{children}</Suspense>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-16 pb-16 pt-10">
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-white" />}>{children}</Suspense>
         </main>
       </body>
     </html>
