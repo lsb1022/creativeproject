@@ -1,0 +1,148 @@
+import type { BookingStatus, SizeTier, Wall, WallStatus, Zoning } from "@/db/schema";
+
+/** 상품 크기. 금액은 4주 기준 광고주 부담 총액(원). 기획안 "상품과 수익" 표. */
+export const TIERS: Record<SizeTier, { label: string; areaM2: number; price4w: number; note: string }> = {
+  S: { label: "소형", areaM2: 20, price4w: 3_000_000, note: "약 20㎡" },
+  M: { label: "중형", areaM2: 60, price4w: 8_000_000, note: "약 60㎡" },
+  L: { label: "대형", areaM2: 150, price4w: 20_000_000, note: "150~225㎡" },
+};
+
+/** 총액 배분. 공간 이용료(건물주 몫) 50%, 제작 16.25%, 허가·설치·철거 18.75%, 서비스 이용료 15%. */
+export const SPLIT = { space: 0.5, production: 0.1625, permit: 0.1875, service: 0.15 } as const;
+
+/** 벽면 이용 간판 타사광고 허용 기준 (경기도 조례 안내, 금천구 안내 기준. 서울시 조례 원문 대조 필요). */
+export const LEGAL = { maxAreaM2: 225, minFloor: 4, maxFloor: 15, maxHeightRatio: 0.5 } as const;
+
+/**
+ * 하루 보행량 기본값. 서울시 유동인구 조사(2012) 용도지역별 평일 평균, 양방향 합계.
+ * 벽 앞에서 직접 센 값이 들어오면 그 값으로 바꾼다.
+ */
+export const ZONING: Record<Zoning, { label: string; footfall: number; commercial: boolean }> = {
+  CENTRAL: { label: "중심상업지역", footfall: 24_669, commercial: true },
+  GENERAL: { label: "일반상업지역", footfall: 8_404, commercial: true },
+  NEIGHBORHOOD: { label: "근린상업지역", footfall: 3_987, commercial: true },
+  OTHER: { label: "그 밖의 지역", footfall: 0, commercial: false },
+};
+export const FOOTFALL_DEFAULT_SOURCE = "서울시 유동인구 조사(2012), 용도지역 평일 평균";
+
+/**
+ * 실제로 보는 비율. Lumen AM4DOOH(2018, 468명) 아이트래킹에서
+ * 길을 걷는 사람이 보이는 거리 안의 종이 포스터에 한 번 이상 시선을 둔 비율.
+ */
+export const VIEW_RATE = 0.7;
+export const VIEW_RATE_SOURCE = "아이트래킹 468명, 보행자와 종이 포스터 (Lumen AM4DOOH, 2018)";
+
+export function exposureFor(dailyFootfall: number, days: number) {
+  return Math.round(dailyFootfall * VIEW_RATE * days);
+}
+
+export function priceFactor(dailyFootfall: number) {
+  const raw = 0.75 + (0.25 * dailyFootfall) / ZONING.GENERAL.footfall;
+  return Math.round(Math.min(1.3, Math.max(0.8, raw)) * 20) / 20;
+}
+
+export function quote(tier: SizeTier, weeks: number, dailyFootfall: number) {
+  const total = Math.round((TIERS[tier].price4w * (weeks / 4) * priceFactor(dailyFootfall)) / 10_000) * 10_000;
+  const spaceFee = Math.round(total * SPLIT.space);
+  const productionFee = Math.round(total * SPLIT.production);
+  const permitFee = Math.round(total * SPLIT.permit);
+  const serviceFee = total - spaceFee - productionFee - permitFee;
+  return { total, spaceFee, productionFee, permitFee, serviceFee };
+}
+
+/** 파일 비율과 상품 크기로 광고의 실제 크기를 정하고, 벽 구역과 법정 한도 안으로 줄인다. */
+export function adSize(tier: SizeTier, fileW: number, fileH: number, wall: Pick<Wall, "zoneWidthM" | "zoneHeightM" | "wallHeightM">) {
+  const aspect = fileW / fileH;
+  let w = Math.sqrt(TIERS[tier].areaM2 * aspect);
+  let h = w / aspect;
+  const maxW = wall.zoneWidthM ?? Infinity;
+  const maxH = Math.min(wall.zoneHeightM ?? Infinity, wall.wallHeightM * LEGAL.maxHeightRatio);
+  const k = Math.min(1, maxW / w, maxH / h, Math.sqrt(LEGAL.maxAreaM2 / (w * h)));
+  w *= k;
+  h *= k;
+  return { widthM: Math.round(w * 10) / 10, heightM: Math.round(h * 10) / 10, shrunk: k < 0.999 };
+}
+
+function hexToLab(hex: string) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const x = (rgb[0] * 0.4124 + rgb[1] * 0.3576 + rgb[2] * 0.1805) / 0.95047;
+  const y = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  const z = (rgb[0] * 0.0193 + rgb[1] * 0.1192 + rgb[2] * 0.9505) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+/**
+ * 예상 어울림. 광고와 벽의 평균 색 차이로 먼저 어림하는 값이고,
+ * 실제 점수는 운영자 채점(다섯 항목)으로 정한다.
+ */
+export function estimateHarmony(adTone: string, wallTone: string, shrunk: boolean) {
+  const a = hexToLab(adTone);
+  const b = hexToLab(wallTone);
+  const chroma = Math.hypot(a[1] - b[1], a[2] - b[2]);
+  const light = Math.abs(a[0] - b[0]);
+  const score = 97 - chroma * 0.45 - Math.max(0, light - 35) * 0.25 - (shrunk ? 4 : 0);
+  return Math.round(Math.min(96, Math.max(55, score)));
+}
+
+export const HARMONY_ITEMS = [
+  { key: "color", label: "색 조화", hint: "벽과 주변 건물 색에 맞는가" },
+  { key: "scale", label: "크기와 비율", hint: "벽 면적에 견줘 과하지 않은가" },
+  { key: "alignment", label: "구조 정렬", hint: "창 줄, 모서리, 처마선에 맞는가" },
+  { key: "density", label: "정보 밀도", hint: "글자와 요소가 넘치지 않는가" },
+  { key: "context", label: "주변 경관", hint: "거리 분위기를 해치지 않는가" },
+] as const;
+export const HARMONY_PASS = 80;
+
+export const BOOKING_STEPS = ["신청", "어울림 심사", "건물주 확인", "구청 허가", "제작과 설치", "광고 중"] as const;
+
+export const BOOKING_STATUS: Record<BookingStatus, { label: string; step: number; tone: "blue" | "green" | "red" | "grey" | "orange" }> = {
+  HARMONY_REVIEW: { label: "어울림 심사 중", step: 1, tone: "blue" },
+  REVISION_PROPOSED: { label: "수정 제안 도착", step: 1, tone: "orange" },
+  OWNER_REVIEW: { label: "건물주 확인 중", step: 2, tone: "blue" },
+  PERMIT: { label: "구청 허가 진행 중", step: 3, tone: "blue" },
+  INSTALL: { label: "제작과 설치 중", step: 4, tone: "blue" },
+  LIVE: { label: "광고 중", step: 5, tone: "green" },
+  ENDED: { label: "끝난 광고", step: 5, tone: "grey" },
+  REJECTED: { label: "거절됨", step: 2, tone: "red" },
+  CANCELLED: { label: "취소됨", step: 0, tone: "grey" },
+};
+
+export const WALL_STATUS: Record<WallStatus, { label: string; tone: "blue" | "green" | "red" | "grey" | "orange" }> = {
+  REVIEW: { label: "검토 중", tone: "blue" },
+  LISTED: { label: "등록됨", tone: "green" },
+  REJECTED: { label: "반려됨", tone: "red" },
+  PAUSED: { label: "쉬는 중", tone: "grey" },
+};
+
+export const CATEGORIES = ["패션, 뷰티", "식음료", "문화, 전시", "IT, 서비스", "생활, 리빙", "공공, 캠페인"] as const;
+export const DISTRICTS = ["홍대입구역", "연남동", "합정역", "상수동"] as const;
+
+export function wallConditions(w: Pick<Wall, "condCommercial" | "condFloors" | "condNoRoofSign" | "condNoViolation" | "condConsent">) {
+  return [
+    { ok: w.condCommercial, label: "상업지역" },
+    { ok: w.condFloors, label: "4층 이상 건물" },
+    { ok: w.condNoRoofSign, label: "옥상간판 없음" },
+    { ok: w.condNoViolation, label: "위반건축물 아님" },
+    { ok: w.condConsent, label: "소유자, 관리단 동의" },
+  ];
+}
+export const isLegal = (w: Parameters<typeof wallConditions>[0]) => wallConditions(w).every((c) => c.ok);
+
+export const won = (n: number) => n.toLocaleString("ko-KR") + "원";
+export const manwon = (n: number) => (n / 10_000).toLocaleString("ko-KR") + "만원";
+export const count = (n: number) => n.toLocaleString("ko-KR");
+export const man = (n: number) => (n >= 10_000 ? (n / 10_000).toFixed(1) + "만" : n.toLocaleString("ko-KR"));
+export function fmtDate(d: Date) {
+  return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+}
+export function fmtRange(a: Date, b: Date) {
+  return `${fmtDate(a)} – ${fmtDate(b)}`;
+}
+export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
+
+export const AD_STEPS = ["파일과 조건", "벽 고르기", "자리 확인", "결제"] as const;

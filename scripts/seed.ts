@@ -1,0 +1,138 @@
+/* 개발용 초기 데이터. `npm run db:seed` 로 실행하면 기존 데이터를 지우고 다시 넣는다. */
+import path from "node:path";
+import bcrypt from "bcryptjs";
+import sharp from "sharp";
+import { db } from "../src/db";
+import * as s from "../src/db/schema";
+import { addDays, adSize, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, quote, ZONING } from "../src/lib/domain";
+
+async function tone(file: string, quad?: [number, number][]) {
+  const img = sharp(path.join(process.cwd(), "public", file));
+  const meta = await img.metadata();
+  const W = meta.width!, H = meta.height!;
+  let pipe = img;
+  if (quad) {
+    const xs = quad.map((p) => p[0] * W), ys = quad.map((p) => p[1] * H);
+    const left = Math.round(Math.min(...xs)), top = Math.round(Math.min(...ys));
+    pipe = img.extract({ left, top, width: Math.round(Math.max(...xs)) - left, height: Math.round(Math.max(...ys)) - top });
+  }
+  const { data } = await pipe.resize(1, 1, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { W, H, hex: "#" + [data[0], data[1], data[2]].map((v) => v.toString(16).padStart(2, "0")).join("") };
+}
+
+async function main() {
+  for (const t of [s.notifications, s.payouts, s.payments, s.harmonyReviews, s.bookings, s.campaigns, s.walls, s.users]) await db.delete(t);
+
+  const passwordHash = await bcrypt.hash("wallit1234", 10);
+  const [advertiser, owner, owner2, admin] = await db
+    .insert(s.users)
+    .values([
+      { email: "advertiser@wallit.kr", name: "해움 마케팅팀", role: "ADVERTISER", passwordHash },
+      { email: "owner@wallit.kr", name: "김벽산", role: "OWNER", passwordHash, bankAccount: "국민 000-00-000000" },
+      { email: "owner2@wallit.kr", name: "이담", role: "OWNER", passwordHash },
+      { email: "admin@wallit.kr", name: "WALLIT 운영", role: "ADMIN", passwordHash },
+    ])
+    .returning();
+
+  const wallSeeds = [
+    {
+      ownerId: owner.id, name: "홍대입구역 앞 7층 건물", address: "서울 마포구 양화로 일대", district: "홍대입구역",
+      lat: 37.5568, lng: 126.9237, photo: "/walls/brick-loft.jpg", floors: 7, wallWidthM: 19.6, wallHeightM: 22,
+      facing: "주차장 건너 큰길에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 13.4, zoneHeightM: 11,
+      quad: [[0.283, 0.166], [0.752, 0.203], [0.758, 0.625], [0.279, 0.619]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+    },
+    {
+      ownerId: owner.id, name: "큰길 교차로 석조 건물", address: "서울 마포구 홍익로 일대", district: "홍대입구역",
+      lat: 37.5559, lng: 126.9226, photo: "/walls/limestone.jpg", floors: 8, wallWidthM: 16, wallHeightM: 30,
+      facing: "교차로 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 12.5, zoneHeightM: 13,
+      quad: [[0.365, 0.104], [0.651, 0.137], [0.651, 0.573], [0.365, 0.5625]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
+    },
+    {
+      ownerId: owner2.id, name: "연남동 흰 벽돌 건물", address: "서울 마포구 동교로 일대", district: "연남동",
+      lat: 37.5625, lng: 126.9258, photo: "/walls/white-brick.jpg", floors: 5, wallWidthM: 20, wallHeightM: 16,
+      facing: "골목 모퉁이 횡단보도에서 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 12.5, zoneHeightM: 8,
+      quad: [[0.286, 0.253], [0.625, 0.155], [0.625, 0.549], [0.286, 0.585]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
+    },
+    {
+      ownerId: owner2.id, name: "합정역 콘크리트 건물", address: "서울 마포구 독막로 일대", district: "합정역",
+      lat: 37.5496, lng: 126.9139, photo: "/walls/concrete.jpg", floors: 6, wallWidthM: 20, wallHeightM: 21,
+      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 5.7, zoneHeightM: 8,
+      quad: [[0.415, 0.082], [0.583, 0.082], [0.583, 0.436], [0.415, 0.436]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+    },
+  ];
+
+  const walls: s.Wall[] = [];
+  for (const w of wallSeeds) {
+    const t = await tone(w.photo, w.quad);
+    const [row] = await db
+      .insert(s.walls)
+      .values({
+        ownerId: w.ownerId, name: w.name, address: w.address, district: w.district, lat: w.lat, lng: w.lng,
+        photoUrl: w.photo, photoW: t.W, photoH: t.H, floors: w.floors, wallWidthM: w.wallWidthM, wallHeightM: w.wallHeightM,
+        facing: w.facing, toneHex: t.hex, adQuad: w.quad, zoneWidthM: w.zoneWidthM, zoneHeightM: w.zoneHeightM, zoning: w.zoning,
+        condCommercial: true, condFloors: true, condNoRoofSign: true, condNoViolation: true, condConsent: true,
+        categories: w.categories, dailyFootfall: ZONING[w.zoning].footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "LISTED",
+      })
+      .returning();
+    walls.push(row);
+  }
+  const pending = await tone("/walls/red-corner.jpg");
+  await db.insert(s.walls).values({
+    ownerId: owner.id, name: "상수동 붉은 벽돌 건물", address: "서울 마포구 와우산로 일대", district: "상수동", lat: 37.5479, lng: 126.9229,
+    photoUrl: "/walls/red-corner.jpg", photoW: pending.W, photoH: pending.H, floors: 5, wallWidthM: 14, wallHeightM: 17,
+    facing: "골목 모퉁이에서 보여요", toneHex: pending.hex, zoning: "NEIGHBORHOOD",
+    condCommercial: true, condFloors: true, condNoRoofSign: true, condNoViolation: true, condConsent: false,
+    categories: "식음료", dailyFootfall: ZONING.NEIGHBORHOOD.footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "REVIEW",
+  });
+
+  const good = await tone("/samples/haeum-winter.jpg");
+  const loud = await tone("/samples/haeum-sale.jpg");
+  const start = addDays(new Date(new Date().toDateString()), 49);
+  const [winter, sale] = await db
+    .insert(s.campaigns)
+    .values([
+      {
+        advertiserId: advertiser.id, brand: "HAEUM", category: "패션, 뷰티", fileUrl: "/samples/haeum-winter.jpg", fileName: "haeum-winter.jpg",
+        fileW: good.W, fileH: good.H, toneHex: good.hex, sizeTier: "M", locationLine: "홍대입구역 3번 출구, 도보 3분",
+        qrUrl: "https://haeum.kr/map", district: "홍대입구역", startDate: start, weeks: 4, budget: 9_000_000,
+      },
+      {
+        advertiserId: advertiser.id, brand: "HAEUM 세일", category: "패션, 뷰티", fileUrl: "/samples/haeum-sale.jpg", fileName: "haeum-sale.jpg",
+        fileW: loud.W, fileH: loud.H, toneHex: loud.hex, sizeTier: "M", locationLine: "홍대입구역 3번 출구, 도보 3분",
+        qrUrl: "https://haeum.kr/map", district: "합정역", startDate: start, weeks: 4, budget: 9_000_000,
+      },
+    ])
+    .returning();
+
+  async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number } = {}) {
+    const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
+    const q = quote(c.sizeTier, c.weeks, w.dailyFootfall);
+    const startDate = opts.startDate ?? c.startDate;
+    const [b] = await db
+      .insert(s.bookings)
+      .values({
+        campaignId: c.id, wallId: w.id, status, fileUrl: c.fileUrl, adWidthM: size.widthM, adHeightM: size.heightM, ...q,
+        exposure: exposureFor(w.dailyFootfall, c.weeks * 7), estHarmony: estimateHarmony(c.toneHex, w.toneHex, size.shrunk),
+        harmonyScore: opts.harmonyScore, ownerDeadline: status === "OWNER_REVIEW" ? addDays(new Date(), 3) : null,
+        startDate, endDate: addDays(startDate, c.weeks * 7 - 1),
+      })
+      .returning();
+    await db.insert(s.payments).values({ bookingId: b.id, amount: q.total, method: "카드", status: "PAID", provider: "test", providerRef: `seed_${b.id.slice(0, 8)}` });
+    return b;
+  }
+
+  const b1 = await book(winter, walls[0], "OWNER_REVIEW", { harmonyScore: 92 });
+  await db.insert(s.harmonyReviews).values({ bookingId: b1.id, reviewer: admin.name, color: 5, scale: 4, alignment: 5, density: 5, context: 4, total: 92, required: true });
+  await book(sale, walls[3], "HARMONY_REVIEW");
+  const b3 = await book(winter, walls[1], "LIVE", { startDate: addDays(new Date(new Date().toDateString()), -10), harmonyScore: 88 });
+  await db.insert(s.harmonyReviews).values({ bookingId: b3.id, reviewer: admin.name, color: 4, scale: 5, alignment: 4, density: 5, context: 4, total: 88, required: true });
+  await db.insert(s.payouts).values({ bookingId: b3.id, ownerId: owner.id, amount: b3.spaceFee, status: "SCHEDULED", dueDate: addDays(b3.endDate, 7) });
+
+  await db.insert(s.notifications).values([
+    { userId: owner.id, text: "HAEUM 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
+    { userId: advertiser.id, text: "큰길 교차로 석조 건물 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
+  ]);
+  console.log("seeded: users 4, walls 5, campaigns 2, bookings 3");
+}
+
+main().then(() => process.exit(0));

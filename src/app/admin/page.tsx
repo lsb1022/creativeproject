@@ -1,0 +1,35 @@
+import { desc } from "drizzle-orm";
+import Image from "next/image";
+import { Badge, Empty, LinkButton, PageHead } from "@/components/ui";
+import { db } from "@/db";
+import { walls } from "@/db/schema";
+import { requireUser } from "@/lib/auth";
+import { WALL_STATUS, wallConditions } from "@/lib/domain";
+
+export default async function AdminWalls() {
+  await requireUser("ADMIN");
+  const list = await db.query.walls.findMany({ orderBy: desc(walls.createdAt), with: { owner: true } });
+  const sorted = [...list].sort((a, b) => Number(b.status === "REVIEW") - Number(a.status === "REVIEW"));
+  return (
+    <div>
+      <PageHead title="벽 검토" sub="조건을 확인하고 광고 구역을 잡아주세요." />
+      {sorted.length === 0 ? (
+        <Empty>등록된 벽이 없어요.</Empty>
+      ) : (
+        <ul className="space-y-3">
+          {sorted.map((w) => (
+            <li key={w.id} className="flex items-center gap-5 rounded-card bg-white p-4">
+              <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-ctl"><Image src={w.photoUrl} alt="" fill sizes="144px" className="object-cover" unoptimized={w.photoUrl.startsWith("/api/")} /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2"><b className="text-lg">{w.name}</b><Badge tone={WALL_STATUS[w.status].tone}>{WALL_STATUS[w.status].label}</Badge></div>
+                <p className="mt-1 text-sm text-sub">{w.owner.name}, {w.address}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">{wallConditions(w).map((k) => <Badge key={k.label} tone={k.ok ? "green" : "red"}>{k.label}</Badge>)}</div>
+              </div>
+              <LinkButton href={`/admin/walls/${w.id}`} kind={w.status === "REVIEW" ? "primary" : "ghost"} size="sm">{w.status === "REVIEW" ? "검토하기" : "고치기"}</LinkButton>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

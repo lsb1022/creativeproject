@@ -1,0 +1,198 @@
+import { relations, sql } from "drizzle-orm";
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+const id = () =>
+  text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID());
+const createdAt = () =>
+  integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`);
+
+export type Role = "ADVERTISER" | "OWNER" | "ADMIN";
+export type Zoning = "CENTRAL" | "GENERAL" | "NEIGHBORHOOD" | "OTHER";
+export type WallStatus = "REVIEW" | "LISTED" | "REJECTED" | "PAUSED";
+export type SizeTier = "S" | "M" | "L";
+export type BookingStatus =
+  | "HARMONY_REVIEW"
+  | "REVISION_PROPOSED"
+  | "OWNER_REVIEW"
+  | "PERMIT"
+  | "INSTALL"
+  | "LIVE"
+  | "ENDED"
+  | "REJECTED"
+  | "CANCELLED";
+
+export const users = sqliteTable("users", {
+  id: id(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  role: text("role").$type<Role>().notNull(),
+  passwordHash: text("password_hash").notNull(),
+  bankAccount: text("bank_account"),
+  createdAt: createdAt(),
+});
+
+export const walls = sqliteTable("walls", {
+  id: id(),
+  ownerId: text("owner_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  address: text("address").notNull(),
+  district: text("district").notNull(),
+  lat: real("lat").notNull(),
+  lng: real("lng").notNull(),
+  photoUrl: text("photo_url").notNull(),
+  photoW: integer("photo_w").notNull(),
+  photoH: integer("photo_h").notNull(),
+  floors: integer("floors").notNull(),
+  wallWidthM: real("wall_width_m").notNull(),
+  wallHeightM: real("wall_height_m").notNull(),
+  facing: text("facing").notNull(),
+  toneHex: text("tone_hex").notNull().default("#8a5a48"),
+  /** 광고 구역의 네 모서리. 사진 크기에 대한 비율, 왼쪽 위부터 시계 방향 */
+  adQuad: text("ad_quad", { mode: "json" }).$type<[number, number][]>(),
+  zoneWidthM: real("zone_width_m"),
+  zoneHeightM: real("zone_height_m"),
+  zoning: text("zoning").$type<Zoning>().notNull(),
+  condCommercial: integer("cond_commercial", { mode: "boolean" }).notNull().default(false),
+  condFloors: integer("cond_floors", { mode: "boolean" }).notNull().default(false),
+  condNoRoofSign: integer("cond_no_roof_sign", { mode: "boolean" }).notNull().default(false),
+  condNoViolation: integer("cond_no_violation", { mode: "boolean" }).notNull().default(false),
+  condConsent: integer("cond_consent", { mode: "boolean" }).notNull().default(false),
+  categories: text("categories").notNull().default(""),
+  dailyFootfall: integer("daily_footfall").notNull(),
+  footfallSource: text("footfall_source").notNull(),
+  status: text("status").$type<WallStatus>().notNull().default("REVIEW"),
+  reviewNote: text("review_note"),
+  createdAt: createdAt(),
+});
+
+export const campaigns = sqliteTable("campaigns", {
+  id: id(),
+  advertiserId: text("advertiser_id").notNull().references(() => users.id),
+  brand: text("brand").notNull(),
+  category: text("category").notNull(),
+  fileUrl: text("file_url").notNull(),
+  fileName: text("file_name").notNull(),
+  fileW: integer("file_w").notNull(),
+  fileH: integer("file_h").notNull(),
+  toneHex: text("tone_hex").notNull(),
+  sizeTier: text("size_tier").$type<SizeTier>().notNull(),
+  locationLine: text("location_line").notNull(),
+  qrUrl: text("qr_url").notNull(),
+  district: text("district").notNull(),
+  startDate: integer("start_date", { mode: "timestamp_ms" }).notNull(),
+  weeks: integer("weeks").notNull().default(4),
+  budget: integer("budget").notNull(),
+  createdAt: createdAt(),
+});
+
+export const bookings = sqliteTable("bookings", {
+  id: id(),
+  campaignId: text("campaign_id").notNull().references(() => campaigns.id),
+  wallId: text("wall_id").notNull().references(() => walls.id),
+  status: text("status").$type<BookingStatus>().notNull().default("HARMONY_REVIEW"),
+  fileUrl: text("file_url").notNull(),
+  adWidthM: real("ad_width_m").notNull(),
+  adHeightM: real("ad_height_m").notNull(),
+  posU: real("pos_u").notNull().default(0.5),
+  posV: real("pos_v").notNull().default(0.5),
+  total: integer("total").notNull(),
+  spaceFee: integer("space_fee").notNull(),
+  productionFee: integer("production_fee").notNull(),
+  permitFee: integer("permit_fee").notNull(),
+  serviceFee: integer("service_fee").notNull(),
+  exposure: integer("exposure").notNull(),
+  estHarmony: integer("est_harmony").notNull(),
+  harmonyScore: integer("harmony_score"),
+  ownerDeadline: integer("owner_deadline", { mode: "timestamp_ms" }),
+  ownerNote: text("owner_note"),
+  rejectReason: text("reject_reason"),
+  installer: text("installer"),
+  startDate: integer("start_date", { mode: "timestamp_ms" }).notNull(),
+  endDate: integer("end_date", { mode: "timestamp_ms" }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`)
+    .$onUpdate(() => new Date()),
+});
+
+export const harmonyReviews = sqliteTable("harmony_reviews", {
+  id: id(),
+  bookingId: text("booking_id").notNull().references(() => bookings.id),
+  reviewer: text("reviewer").notNull(),
+  color: integer("color").notNull(),
+  scale: integer("scale").notNull(),
+  alignment: integer("alignment").notNull(),
+  density: integer("density").notNull(),
+  context: integer("context").notNull(),
+  total: integer("total").notNull(),
+  required: integer("required", { mode: "boolean" }).notNull(),
+  note: text("note"),
+  revisedFileUrl: text("revised_file_url"),
+  createdAt: createdAt(),
+});
+
+export const payments = sqliteTable("payments", {
+  id: id(),
+  bookingId: text("booking_id").notNull().references(() => bookings.id),
+  amount: integer("amount").notNull(),
+  method: text("method").notNull(),
+  status: text("status").$type<"PAID" | "REFUNDED">().notNull(),
+  provider: text("provider").notNull(),
+  providerRef: text("provider_ref").notNull(),
+  createdAt: createdAt(),
+});
+
+export const payouts = sqliteTable("payouts", {
+  id: id(),
+  bookingId: text("booking_id").notNull().references(() => bookings.id),
+  ownerId: text("owner_id").notNull().references(() => users.id),
+  amount: integer("amount").notNull(),
+  status: text("status").$type<"SCHEDULED" | "PAID" | "CANCELLED">().notNull(),
+  dueDate: integer("due_date", { mode: "timestamp_ms" }).notNull(),
+  createdAt: createdAt(),
+});
+
+export const notifications = sqliteTable("notifications", {
+  id: id(),
+  userId: text("user_id").notNull().references(() => users.id),
+  text: text("text").notNull(),
+  href: text("href").notNull(),
+  read: integer("read", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+});
+
+export const wallsRelations = relations(walls, ({ one, many }) => ({
+  owner: one(users, { fields: [walls.ownerId], references: [users.id] }),
+  bookings: many(bookings),
+}));
+export const campaignsRelations = relations(campaigns, ({ one, many }) => ({
+  advertiser: one(users, { fields: [campaigns.advertiserId], references: [users.id] }),
+  bookings: many(bookings),
+}));
+export const bookingsRelations = relations(bookings, ({ one, many }) => ({
+  campaign: one(campaigns, { fields: [bookings.campaignId], references: [campaigns.id] }),
+  wall: one(walls, { fields: [bookings.wallId], references: [walls.id] }),
+  reviews: many(harmonyReviews),
+  payments: many(payments),
+  payouts: many(payouts),
+}));
+export const harmonyReviewsRelations = relations(harmonyReviews, ({ one }) => ({
+  booking: one(bookings, { fields: [harmonyReviews.bookingId], references: [bookings.id] }),
+}));
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  booking: one(bookings, { fields: [payments.bookingId], references: [bookings.id] }),
+}));
+export const payoutsRelations = relations(payouts, ({ one }) => ({
+  booking: one(bookings, { fields: [payouts.bookingId], references: [bookings.id] }),
+}));
+
+export type User = typeof users.$inferSelect;
+export type Wall = typeof walls.$inferSelect;
+export type Campaign = typeof campaigns.$inferSelect;
+export type Booking = typeof bookings.$inferSelect;
+export type HarmonyReview = typeof harmonyReviews.$inferSelect;

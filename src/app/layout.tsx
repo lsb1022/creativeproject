@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Header } from "@/components/Header";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "WALLIT",
+  description: "광고는 더 잘 보이게. 건물은 더 돋보이게.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ko" className="h-full">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <Suspense fallback={<div className="h-20 bg-white" />}>
+          <Header />
+        </Suspense>
+        <main className="mx-auto w-full max-w-[1312px] flex-1 px-6 py-10">
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-white" />}>{children}</Suspense>
+        </main>
+      </body>
+    </html>
+  );
+}
