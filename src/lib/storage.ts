@@ -32,3 +32,11 @@ export async function saveImage(file: File): Promise<StoredImage> {
   await writeFile(path.join(UPLOAD_DIR, name), buf);
   return { url: `/api/files/${name}`, name: file.name, ...meta };
 }
+
+/** 서버에서 만든 이미지를 저장한다 */
+export async function saveBuffer(buf: Buffer, ext: "jpg" | "png" = "jpg") {
+  const name = `${crypto.randomUUID()}.${ext}`;
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  await writeFile(path.join(UPLOAD_DIR, name), buf);
+  return `/api/files/${name}`;
+}

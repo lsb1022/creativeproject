@@ -1,7 +1,5 @@
 "use server";
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import bcrypt from "bcryptjs";
 import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -10,11 +8,13 @@ import sharp from "sharp";
 import { db } from "@/db";
 import { bookings, campaigns, harmonyReviews, notifications, payments, payouts, users, walls, type Role, type SizeTier, type Zoning } from "@/db/schema";
 import { endSession, HOME, requireUser, startSession } from "@/lib/auth";
-import { addDays, adSize, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, HARMONY_ITEMS, HARMONY_PASS, isLegal, quote, TIERS, ZONING } from "@/lib/domain";
+import { addDays, adSize, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, HARMONY_ITEMS, HARMONY_PASS, isLegal, LEGAL, quote, TIERS, ZONING } from "@/lib/domain";
 import { busyWallIds } from "@/lib/availability";
 import { notify } from "@/lib/notify";
 import { paymentProvider } from "@/lib/payment";
-import { saveImage, UPLOAD_DIR } from "@/lib/storage";
+import { analyzeWall, composeOnWall, loadImage, reviseToWall, scoreHarmony, type AiReview } from "@/lib/ai";
+import { adCorners } from "@/lib/geometry";
+import { saveBuffer, saveImage } from "@/lib/storage";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k) ?? 0);
@@ -24,6 +24,42 @@ const hasFile = (v: FormDataEntryValue | null): v is File => v instanceof File &
 async function notifyAdmins(text: string, href: string) {
   const admins = await db.query.users.findMany({ where: eq(users.role, "ADMIN") });
   await Promise.all(admins.map((a) => notify(a.id, text, href)));
+}
+
+/** 자동 채점 초안. Claude 가 안 되면 색 차이로 어림한 값을 다섯 항목에 고르게 나눈다. */
+async function draftReview(b: { fileUrl: string; adWidthM: number; adHeightM: number; posU: number; posV: number; estHarmony: number }, wall: typeof walls.$inferSelect, hasRequired: boolean): Promise<AiReview> {
+  try {
+    if (wall.adQuad) {
+      const [photo, ad] = await Promise.all([loadImage(wall.photoUrl), loadImage(b.fileUrl)]);
+      const corners = adCorners(wall.adQuad, Math.min(1, b.adWidthM / (wall.zoneWidthM ?? b.adWidthM)), Math.min(1, b.adHeightM / (wall.zoneHeightM ?? b.adHeightM)), b.posU, b.posV);
+      const ai = await scoreHarmony(await composeOnWall(photo, ad, corners, wall.photoW, wall.photoH), ad);
+      if (ai) return ai;
+    }
+  } catch (e) {
+    console.error("[draftReview]", (e as Error).message);
+  }
+  const each = Math.min(5, Math.max(1, Math.round(b.estHarmony / 20)));
+  return { color: each, scale: each, alignment: each, density: each, context: each, total: each * 20, required: hasRequired, note: "광고와 벽의 평균 색 차이로 어림한 점수예요.", source: "rule" };
+}
+
+/** 벽 사진을 분석해서 광고 구역을 제안한다. Claude 가 안 되면 벽 가운데 위쪽을 기본 구역으로 둔다. */
+async function proposeZone(wall: typeof walls.$inferSelect) {
+  let a = null;
+  try {
+    a = await analyzeWall(await loadImage(wall.photoUrl), { floors: wall.floors, wallWidthM: wall.wallWidthM, wallHeightM: wall.wallHeightM });
+  } catch (e) {
+    console.error("[proposeZone]", (e as Error).message);
+  }
+  if (a) {
+    const maxH = wall.wallHeightM * LEGAL.maxHeightRatio;
+    await db.update(walls).set({ adQuad: a.quad, zoneWidthM: a.zoneWidthM, zoneHeightM: Math.min(a.zoneHeightM, maxH), aiNote: a.note, aiSource: "ai" }).where(eq(walls.id, wall.id));
+    return true;
+  }
+  await db.update(walls).set({
+    adQuad: [[0.3, 0.14], [0.7, 0.14], [0.7, 0.5], [0.3, 0.5]], zoneWidthM: Math.round(wall.wallWidthM * 6) / 10, zoneHeightM: Math.round(wall.wallHeightM * 4) / 10,
+    aiNote: "자동 분석을 쓸 수 없어서 벽 가운데 위쪽을 기본 구역으로 잡았어요. 모서리를 직접 맞춰주세요.", aiSource: "rule",
+  }).where(eq(walls.id, wall.id));
+  return false;
 }
 
 /* ───────── 계정 ───────── */
@@ -135,6 +171,7 @@ export async function createBooking(f: FormData) {
     })
     .returning();
   await db.insert(payments).values({ bookingId: b.id, amount: q.total, method, status: "PAID", provider: paid.provider, providerRef: paid.ref });
+  await db.update(bookings).set({ aiReview: await draftReview(b, wall, true) }).where(eq(bookings.id, b.id));
   await notifyAdmins(`${campaign.brand} 광고가 ${wall.name}에 신청됐어요. 어울림 심사가 필요해요.`, `/admin/harmony/${b.id}`);
   redirect(`/ad/bookings/${b.id}?done=1`);
 }
@@ -169,7 +206,7 @@ export async function respondRevision(f: FormData) {
     try {
       if (!hasFile(file)) throw new Error("새 파일을 올려주세요.");
       const img = await saveImage(file);
-      await db.update(bookings).set({ fileUrl: img.url, status: "HARMONY_REVIEW" }).where(eq(bookings.id, b.id));
+      await db.update(bookings).set({ fileUrl: img.url, status: "HARMONY_REVIEW", aiReview: await draftReview({ ...b, fileUrl: img.url }, b.wall, true) }).where(eq(bookings.id, b.id));
     } catch (e) {
       return fail(href, (e as Error).message);
     }
@@ -207,16 +244,17 @@ export async function registerWall(f: FormData) {
   } catch (e) {
     return fail("/owner/walls/new", (e as Error).message);
   }
-  await db.insert(walls).values({
+  const [created] = await db.insert(walls).values({
     ownerId: user.id, name, address: str(f, "address"), district: str(f, "district"), lat, lng,
     photoUrl: img.url, photoW: img.width, photoH: img.height, floors, wallWidthM: num(f, "wallWidthM"), wallHeightM: num(f, "wallHeightM"),
     facing: str(f, "facing") || "길에서 보여요", toneHex: img.toneHex, zoning,
     condCommercial: ZONING[zoning].commercial, condFloors: floors >= 4,
     condNoRoofSign: f.get("condNoRoofSign") === "on", condNoViolation: f.get("condNoViolation") === "on", condConsent: f.get("condConsent") === "on",
     categories: f.getAll("categories").map(String).join(","), dailyFootfall: ZONING[zoning].footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "REVIEW",
-  });
-  await notifyAdmins(`${name} 벽이 등록 검토를 기다려요.`, "/admin");
-  redirect("/owner?registered=1");
+  }).returning();
+  await proposeZone(created);
+  await notifyAdmins(`${name} 벽이 등록 검토를 기다려요.`, `/admin/walls/${created.id}`);
+  redirect(`/owner/walls/${created.id}`);
 }
 
 export async function ownerDecide(f: FormData) {
@@ -245,9 +283,12 @@ export async function ownerDecide(f: FormData) {
 
 /* ───────── 운영 ───────── */
 
-async function readImage(url: string) {
-  const file = url.startsWith("/api/files/") ? path.join(UPLOAD_DIR, path.basename(url)) : path.join(process.cwd(), "public", url);
-  return readFile(file);
+export async function reanalyzeWall(f: FormData) {
+  await requireUser("ADMIN");
+  const wall = await db.query.walls.findFirst({ where: eq(walls.id, str(f, "wallId")) });
+  if (!wall) redirect("/admin");
+  const ok = await proposeZone(wall);
+  redirect(`/admin/walls/${wall.id}${ok ? "" : "?error=" + encodeURIComponent("자동 분석을 쓸 수 없어요. ANTHROPIC_API_KEY 를 확인해주세요.")}`);
 }
 
 export async function adminReviewWall(f: FormData) {
@@ -277,7 +318,7 @@ export async function adminReviewWall(f: FormData) {
     const xs = quad.map((p) => p[0] * wall.photoW), ys = quad.map((p) => p[1] * wall.photoH);
     const left = Math.max(0, Math.round(Math.min(...xs))), top = Math.max(0, Math.round(Math.min(...ys)));
     const width = Math.min(wall.photoW - left, Math.round(Math.max(...xs)) - left), height = Math.min(wall.photoH - top, Math.round(Math.max(...ys)) - top);
-    const { data } = await sharp(await readImage(wall.photoUrl)).extract({ left, top, width, height }).resize(1, 1, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(await loadImage(wall.photoUrl)).extract({ left, top, width, height }).resize(1, 1, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     toneHex = "#" + [data[0], data[1], data[2]].map((v) => v.toString(16).padStart(2, "0")).join("");
   } catch {}
 
@@ -308,6 +349,13 @@ export async function submitHarmony(f: FormData) {
       revisedFileUrl = (await saveImage(file)).url;
     } catch (e) {
       return fail(href, (e as Error).message);
+    }
+  }
+  if (!pass && !revisedFileUrl && f.get("autoRevise") === "on") {
+    try {
+      revisedFileUrl = await saveBuffer(await reviseToWall(await loadImage(b.fileUrl), b.wall.toneHex));
+    } catch (e) {
+      console.error("[autoRevise]", (e as Error).message);
     }
   }
   await db.insert(harmonyReviews).values({ bookingId: b.id, reviewer: admin.name, ...scores, total, required, note: str(f, "note") || null, revisedFileUrl });

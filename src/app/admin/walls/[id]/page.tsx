@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { adminReviewWall } from "@/app/actions";
+import { adminReviewWall, reanalyzeWall } from "@/app/actions";
 import { QuadEditor } from "@/components/QuadEditor";
 import { Badge, Button, Card, Notice, PageHead, Row } from "@/components/ui";
 import { db } from "@/db";
@@ -24,7 +24,9 @@ export default async function AdminWall({ params, searchParams }: PageProps<"/ad
         <Card>
           <h2 className="mb-1 text-lg font-bold">광고 구역</h2>
           <p className="mb-4 text-sm text-sub">창문과 출입구를 피해서, 4층 이상 벽면에 네 모서리를 찍어주세요. 벽이 기울어 보이면 기울기대로 찍어요.</p>
+          {w.aiNote && <div className="mb-4"><Notice tone={w.aiSource === "ai" ? "blue" : "grey"}>{w.aiSource === "ai" ? "AI가 찾은 구역이에요. " : ""}{w.aiNote}</Notice></div>}
           <QuadEditor photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} initial={w.adQuad} />
+          <Button formAction={reanalyzeWall} formNoValidate kind="ghost" size="sm" className="mt-4">사진 다시 분석하기</Button>
         </Card>
         <div className="space-y-4">
           <Card>

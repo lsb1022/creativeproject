@@ -66,6 +66,9 @@ export const walls = sqliteTable("walls", {
   footfallSource: text("footfall_source").notNull(),
   status: text("status").$type<WallStatus>().notNull().default("REVIEW"),
   reviewNote: text("review_note"),
+  /** 자동 분석이 남긴 말. 무엇을 기준으로 쟀는지 */
+  aiNote: text("ai_note"),
+  aiSource: text("ai_source").$type<"ai" | "rule">(),
   createdAt: createdAt(),
 });
 
@@ -107,6 +110,8 @@ export const bookings = sqliteTable("bookings", {
   exposure: integer("exposure").notNull(),
   estHarmony: integer("est_harmony").notNull(),
   harmonyScore: integer("harmony_score"),
+  /** 자동 채점 초안. 운영자가 확인하고 확정한다 */
+  aiReview: text("ai_review", { mode: "json" }).$type<{ color: number; scale: number; alignment: number; density: number; context: number; total: number; required: boolean; note: string; source: "ai" | "rule" }>(),
   ownerDeadline: integer("owner_deadline", { mode: "timestamp_ms" }),
   ownerNote: text("owner_note"),
   rejectReason: text("reject_reason"),

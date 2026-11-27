@@ -99,7 +99,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
               <span className="text-[18px] font-bold text-brand-strong">{myWalls.length}</span>
             </div>
             {myWalls.map((w) => (
-              <div key={w.id} className="flex h-24 items-center gap-3 rounded-2xl bg-bg p-3">
+              <Link key={w.id} href={`/owner/walls/${w.id}`} className="flex h-24 items-center gap-3 rounded-2xl bg-bg p-3 hover:bg-fill">
                 <div className="relative size-[72px] shrink-0 overflow-hidden rounded-xl"><Image src={w.photoUrl} alt="" fill sizes="72px" className="object-cover" unoptimized={w.photoUrl.startsWith("/api/")} /></div>
                 <div className="min-w-0">
                   <p className="truncate text-[17px] font-bold">{w.name}</p>
@@ -108,7 +108,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
                     <span className="truncate text-[14px] text-sub2">{w.status === "REVIEW" ? "1~2일 걸려요" : w.status === "REJECTED" ? w.reviewNote : `광고 ${reqs.filter((b) => b.wallId === w.id && ["PERMIT", "INSTALL", "LIVE", "OWNER_REVIEW"].includes(b.status)).length}개`}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
             <Link href="/owner/walls/new" className="flex h-[168px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#b0c9f5] hover:bg-brand-weak/40">
               <span className="grid size-11 place-items-center rounded-full bg-brand-weak text-[26px] font-bold leading-none text-brand-strong">+</span>

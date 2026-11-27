@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FrontView } from "@/components/FrontView";
 import { IconHand } from "@/components/icons";
 import { Map } from "@/components/Map";
 import { Button, Card, LinkButton, Notice, PageHead, Stat, Stepper } from "@/components/ui";
@@ -26,14 +27,22 @@ export default async function WallDetail({ params, searchParams }: PageProps<"/a
     <form action={`/ad/campaigns/${c.id}/apply/${w.id}`}>
       <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요. 광고를 끌어서 옮길 수 있어요." back={`/ad/campaigns/${c.id}/walls`} right={<Stepper steps={AD_STEPS} current={3} />} />
       <div className="flex gap-6">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} outline showZone={front} movable label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl">
+        {front && w.adQuad && w.zoneWidthM && w.zoneHeightM ? (
+          <FrontView photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} className="h-[640px] min-w-0 flex-1 rounded-3xl">
           <div className="absolute left-4 top-4 flex gap-1 rounded-[14px] bg-white p-[5px] shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
             <Link href="?" scroll={false} className={tab(!front)}>사진</Link>
             <Link href="?view=front" scroll={false} className={tab(front)}>정면</Link>
           </div>
-          {front && <span className="absolute right-4 top-4 rounded-full bg-white px-3 py-2 text-[13px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]">광고 구역 {w.zoneWidthM} × {w.zoneHeightM}m</span>}
-          <span className="pointer-events-none absolute bottom-[26px] left-1/2 flex h-[38px] w-[260px] -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]"><IconHand size={18} />끌어서 자리 옮기기</span>
-        </WallPreview>
+          </FrontView>
+        ) : (
+          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} outline movable label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl">
+          <div className="absolute left-4 top-4 flex gap-1 rounded-[14px] bg-white p-[5px] shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
+            <Link href="?" scroll={false} className={tab(!front)}>사진</Link>
+            <Link href="?view=front" scroll={false} className={tab(front)}>정면</Link>
+          </div>
+            <span className="pointer-events-none absolute bottom-[26px] left-1/2 flex h-[38px] w-[260px] -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]"><IconHand size={18} />끌어서 자리 옮기기</span>
+          </WallPreview>
+        )}
         <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4">
           <h2 className="text-[22px] font-bold">{w.facing}</h2>
           <div className="flex gap-3">
