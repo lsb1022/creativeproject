@@ -1,0 +1,14 @@
+# Render 배포 설정. Render 에서 New > Blueprint 로 이 저장소를 고르면 그대로 만들어진다.
+services:
+  - type: web
+    name: wallit
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEMO_ACCOUNTS
+        value: "1"

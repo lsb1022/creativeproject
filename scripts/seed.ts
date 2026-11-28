@@ -21,6 +21,11 @@ async function tone(file: string, quad?: [number, number][]) {
 }
 
 async function main() {
+  // --if-empty: 이미 사용자가 있으면 건드리지 않는다 (배포 서버가 켜질 때 쓴다)
+  if (process.argv.includes("--if-empty") && (await db.select().from(s.users).limit(1)).length) {
+    console.log("seed skipped: data exists");
+    return;
+  }
   for (const t of [s.notifications, s.payouts, s.payments, s.harmonyReviews, s.bookings, s.campaigns, s.walls, s.users]) await db.delete(t);
 
   const passwordHash = await bcrypt.hash("wallit1234", 10);

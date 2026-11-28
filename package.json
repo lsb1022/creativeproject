@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:push": "drizzle-kit push --force",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
-    "db:setup": "npm run db:push && npm run db:seed"
+    "db:setup": "npm run db:push && npm run db:seed",
+    "start:prod": "drizzle-kit push --force && tsx scripts/seed.ts --if-empty && next start -p ${PORT:-3000}"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

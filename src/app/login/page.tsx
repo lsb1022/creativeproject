@@ -22,9 +22,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
         <p className="mt-4 text-center text-sm text-sub">처음이신가요? <Link href="/signup" className="font-semibold text-brand">가입하기</Link></p>
       </Card>
-      {process.env.NODE_ENV !== "production" && (
+      {(process.env.NODE_ENV !== "production" || process.env.DEMO_ACCOUNTS === "1") && (
         <Card className="mt-4">
-          <p className="mb-3 text-sm text-sub">개발용 계정 (비밀번호 wallit1234)</p>
+          <p className="mb-3 text-sm text-sub">시연용 계정 (비밀번호 wallit1234)</p>
           <div className="space-y-2">
             {DEMO.map((d) => (
               <form key={d.email} action={login}>
