@@ -1,3 +1,4 @@
+import { renderFor } from "@/lib/renders";
 import { Pending } from "@/components/Pending";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
@@ -42,7 +43,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
       <div className="flex gap-6">
         <Card className="flex h-[640px] min-w-0 flex-1 flex-col gap-3.5">
-          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} posU={posU} posV={posV} className="!aspect-auto h-[380px] shrink-0 rounded-2xl" />
+          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} posU={posU} posV={posV} renderUrl={posU === 0.5 && posV === 0.5 ? renderFor(w.photoUrl, c.fileName) : null} className="!aspect-auto h-[380px] shrink-0 rounded-2xl" />
           {info.map(([k, v]) => (
             <div key={k} className="flex h-9 items-center justify-between">
               <span className="text-[17px] font-medium text-sub">{k}</span>

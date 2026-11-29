@@ -1,3 +1,4 @@
+import { renderFor } from "@/lib/renders";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { IconChevronRight, IconImage } from "@/components/icons";
@@ -17,7 +18,7 @@ export default async function AdHome() {
   const drafts = list.filter((c) => c.bookings.length === 0);
   const item = ({ c, b }: (typeof rows)[number], pastRow: boolean) => (
     <Link key={b.id} href={`/ad/bookings/${b.id}`} className="flex h-[120px] items-center gap-5 rounded-[20px] bg-white p-4 hover:bg-[#fcfdfe]">
-      <WallPreview photoUrl={b.wall.photoUrl} photoW={b.wall.photoW} photoH={b.wall.photoH} quad={b.wall.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (b.wall.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (b.wall.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} className="!aspect-auto h-[88px] w-[140px] shrink-0 rounded-xl" />
+      <WallPreview photoUrl={b.wall.photoUrl} photoW={b.wall.photoW} photoH={b.wall.photoH} quad={b.wall.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (b.wall.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (b.wall.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} renderUrl={b.fileUrl === c.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(b.wall.photoUrl, c.fileName) : null} className="!aspect-auto h-[88px] w-[140px] shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[19px] font-bold">{c.brand}</div>
         <div className="mt-1.5 truncate text-[15px] text-sub">{pastRow ? `${fmtRange(b.startDate, b.endDate)}   노출 ${man(b.exposure)} 회` : `${b.wall.name}   ${TIERS[c.sizeTier].label}   ${fmtRange(b.startDate, b.endDate)}`}</div>

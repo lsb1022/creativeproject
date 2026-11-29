@@ -1,3 +1,4 @@
+import { renderFor } from "@/lib/renders";
 import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -65,7 +66,7 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
             {top.map((o, i) => (
               <div key={o.wall.id} className={`flex flex-col gap-3.5 rounded-3xl bg-white p-5 ${i === 0 ? "outline outline-[1.5px] outline-[#b0c9f5]" : ""}`}>
                 <div className="relative overflow-hidden rounded-2xl">
-                  <WallPreview photoUrl={o.wall.photoUrl} photoW={o.wall.photoW} photoH={o.wall.photoH} quad={o.wall.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} className="!aspect-auto h-60" />
+                  <WallPreview photoUrl={o.wall.photoUrl} photoW={o.wall.photoW} photoH={o.wall.photoH} quad={o.wall.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} renderUrl={renderFor(o.wall.photoUrl, c.fileName)} className="!aspect-auto h-60" />
                   {i === 0 && <div className="absolute left-3 top-3"><Badge tone="solid">가장 잘 맞아요</Badge></div>}
                 </div>
                 <div>

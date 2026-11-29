@@ -21,14 +21,34 @@ type Props = {
   label?: string;
   /** 켜면 광고를 끌어 옮길 수 있고, posU posV 를 폼 값으로 낸다 */
   movable?: boolean;
+  /** 미리 만들어 둔 '광고가 걸린 사진'. 있으면 겹쳐 그리지 않고 이 사진을 쓴다 */
+  renderUrl?: string | null;
   className?: string;
   children?: React.ReactNode;
 };
 
 const BASE = 600;
 
-/** 벽 사진 위에 광고를 벽의 기울기대로 눕혀서, 벽에 칠한 것처럼 보여준다. */
-export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, className, children }: Props) {
+/**
+ * 벽 사진 위에 광고를 벽의 기울기대로 눕혀서 보여준다.
+ * 벽화처럼 녹이지 않고, 틀이 있고 벽에서 살짝 뜬 광고판으로 그린다.
+ * 건물에 어울리되 건물의 간판이 아니라 따로 건 광고 매체로 보여야 하기 때문이다.
+ * renderUrl 이 있으면 미리 만들어 둔 사진을 그대로 보여준다.
+ */
+export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, renderUrl, className, children }: Props) {
+  if (renderUrl && !movable) {
+    return (
+      <div className={`relative overflow-hidden bg-fill ${className ?? ""}`} style={{ aspectRatio: `${photoW} / ${photoH}` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={renderUrl} alt="" className="absolute inset-0 size-full select-none object-cover" draggable={false} />
+        {children}
+      </div>
+    );
+  }
+  return <Live {...{ photoUrl, photoW, photoH, quad, adUrl, fracW, fracH, posU, posV, showZone, outline, label, movable, className, children }} />;
+}
+
+function Live({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [pos, setPos] = useState<[number, number]>([posU, posV]);
@@ -80,23 +100,14 @@ export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, 
           onPointerMove={onMove}
           onPointerUp={() => (drag.current = null)}
         >
-          {/* 밑칠: 벽 색이 조금 비치게 한다 */}
-          <div className="absolute inset-0 bg-[#f1ece3] opacity-[0.86]" />
-          {/* 광고: 사진의 빛에 맞게 채도와 대비를 누르고, 사진만큼만 흐리게 한다 */}
+          {/* 벽에서 살짝 떠 있는 광고판: 아래와 오른쪽으로 지는 그림자 */}
+          <div className="absolute inset-0 translate-x-[5px] translate-y-[7px] bg-black/35 blur-[5px]" />
+          {/* 인쇄면: 야외 인쇄물처럼 채도와 대비를 조금 누른다 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={adUrl} alt="" className="absolute inset-0 size-full select-none mix-blend-multiply" style={{ filter: "saturate(0.82) contrast(0.9) brightness(1.02) blur(0.35px)" }} draggable={false} />
-          {/* 위에서 아래로 살짝 어두워지는 빛, 가장자리의 얇은 그늘 */}
-          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.10) 100%)", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.22), inset 0 0 18px rgba(0,0,0,0.10)" }} />
+          <img src={adUrl} alt="" className="absolute inset-0 size-full select-none" style={{ filter: "saturate(0.86) contrast(0.93) brightness(0.97) blur(0.3px)" }} draggable={false} />
+          {/* 얇은 어두운 금속 틀과, 위에서 아래로 살짝 어두워지는 빛 */}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.08) 100%)", boxShadow: "inset 0 0 0 5px #2b2d31" }} />
         </div>
-      )}
-      {/* 벽의 결(줄눈, 얼룩, 그림자)을 광고 위로 다시 올려서 벽에 칠한 것처럼 보이게 한다 */}
-      {adUrl && corners && (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photoUrl} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full select-none object-cover mix-blend-soft-light" style={{ clipPath: `polygon(${corners.map((p) => `${p[0]}px ${p[1]}px`).join(",")})`, filter: "grayscale(1) contrast(1.7)", opacity: 0.75 }} draggable={false} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photoUrl} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full select-none object-cover mix-blend-multiply" style={{ clipPath: `polygon(${corners.map((p) => `${p[0]}px ${p[1]}px`).join(",")})`, filter: "grayscale(1) contrast(1.25) brightness(1.55)", opacity: 0.45 }} draggable={false} />
-        </>
       )}
       {w > 0 && (
         <svg className="pointer-events-none absolute inset-0" width={w} height={h}>
