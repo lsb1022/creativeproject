@@ -19,7 +19,7 @@ export default async function RequestPage({ params }: PageProps<"/owner/requests
     <div>
       <PageHead title={`${b.campaign.brand} 광고 요청`} sub={`${w.name}, ${fmtRange(b.startDate, b.endDate)}`} back="/owner" right={<Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge>} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (w.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (w.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} outline label={`${b.adWidthM} × ${b.adHeightM}m`} className="rounded-[24px]" />
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (w.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (w.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} className="rounded-[24px]" />
         <div className="space-y-4">
           <Card>
             <div className="divide-y divide-line">

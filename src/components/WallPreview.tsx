@@ -80,19 +80,32 @@ export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, 
           onPointerMove={onMove}
           onPointerUp={() => (drag.current = null)}
         >
-          <div className="absolute inset-0 bg-[#ede6db] opacity-80" />
+          {/* 밑칠: 벽 색이 조금 비치게 한다 */}
+          <div className="absolute inset-0 bg-[#f1ece3] opacity-[0.86]" />
+          {/* 광고: 사진의 빛에 맞게 채도와 대비를 누르고, 사진만큼만 흐리게 한다 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={adUrl} alt="" className="absolute inset-0 size-full select-none mix-blend-multiply" draggable={false} />
+          <img src={adUrl} alt="" className="absolute inset-0 size-full select-none mix-blend-multiply" style={{ filter: "saturate(0.82) contrast(0.9) brightness(1.02) blur(0.35px)" }} draggable={false} />
+          {/* 위에서 아래로 살짝 어두워지는 빛, 가장자리의 얇은 그늘 */}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.10) 100%)", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.22), inset 0 0 18px rgba(0,0,0,0.10)" }} />
         </div>
+      )}
+      {/* 벽의 결(줄눈, 얼룩, 그림자)을 광고 위로 다시 올려서 벽에 칠한 것처럼 보이게 한다 */}
+      {adUrl && corners && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photoUrl} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full select-none object-cover mix-blend-soft-light" style={{ clipPath: `polygon(${corners.map((p) => `${p[0]}px ${p[1]}px`).join(",")})`, filter: "grayscale(1) contrast(1.7)", opacity: 0.75 }} draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photoUrl} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full select-none object-cover mix-blend-multiply" style={{ clipPath: `polygon(${corners.map((p) => `${p[0]}px ${p[1]}px`).join(",")})`, filter: "grayscale(1) contrast(1.25) brightness(1.55)", opacity: 0.45 }} draggable={false} />
+        </>
       )}
       {w > 0 && (
         <svg className="pointer-events-none absolute inset-0" width={w} height={h}>
           {showZone && zone && <polygon points={pts(zone)} fill="rgba(255,255,255,0.06)" stroke="#fff" strokeWidth="2" strokeDasharray="7 6" strokeLinejoin="round" />}
-          {outline && corners && <polygon points={pts(corners)} fill="none" stroke="#3182f6" strokeWidth="3" strokeLinejoin="round" />}
+          {outline && corners && <polygon points={pts(corners)} fill="none" stroke="#3182f6" strokeWidth="2" strokeLinejoin="round" />}
         </svg>
       )}
       {label && corners && (
-        <span className="pointer-events-none absolute -translate-x-full whitespace-nowrap rounded-full bg-brand px-2.5 py-1.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.18)]" style={{ left: corners[1][0] - 4, top: corners[1][1] + 6 }}>
+        <span className="pointer-events-none absolute -translate-x-full -translate-y-full whitespace-nowrap rounded-full bg-brand px-2.5 py-1.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.18)]" style={{ left: corners[1][0], top: Math.min(corners[0][1], corners[1][1]) - 8 }}>
           {label}
         </span>
       )}

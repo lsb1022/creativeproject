@@ -8,7 +8,7 @@ import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { bookings, harmonyReviews } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { BOOKING_STATUS, BOOKING_STEPS, fmtLong, HARMONY_ITEMS, HARMONY_PASS, TIERS } from "@/lib/domain";
+import { BOOKING_STATUS, BOOKING_STEPS, fmtLong, HARMONY_ITEMS, HARMONY_PASS } from "@/lib/domain";
 
 export default async function BookingPage({ params, searchParams }: PageProps<"/ad/bookings/[id]">) {
   const user = await requireUser("ADVERTISER");
@@ -81,7 +81,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       )}
 
       <div className="flex gap-6">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} outline label={`${TIERS[b.campaign.sizeTier].label} ${b.adWidthM} × ${b.adHeightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl" />
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl" />
         <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-[18px]">
           <div><Badge tone={st.tone}>{st.label}</Badge></div>
           <h2 className="text-[22px] font-bold">진행은 WALLIT이 챙길게요.</h2>
