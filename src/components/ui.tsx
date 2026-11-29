@@ -11,7 +11,7 @@ const BTN = {
   size: {
     md: "h-[52px] rounded-xl px-4 text-[16px] font-medium",
     lg: "h-[60px] rounded-[14px] px-5 text-[18px] font-bold",
-    xl: "h-[72px] rounded-2xl text-[21px] font-bold",
+    xl: "h-[72px] rounded-2xl text-[21px] font-bold max-lg:h-[60px] max-lg:text-[18px]",
     sm: "h-10 rounded-[10px] px-4 text-[15px] font-bold",
   },
   kind: {
@@ -33,7 +33,7 @@ export function LinkButton({ kind, size, block, className, ...p }: BtnStyle & Co
 }
 
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cx("rounded-3xl bg-white p-6", className)} {...p} />;
+  return <div className={cx("rounded-3xl bg-white p-6 max-sm:p-4", className)} {...p} />;
 }
 
 const BADGE: Record<Tone, string> = {
@@ -53,9 +53,9 @@ export function Badge({ tone = "grey", children }: { tone?: Tone; children: Reac
 /** 숫자 타일. 피그마의 카드 안 통계 칸 (라벨 위, 값 아래). */
 export function Stat({ label, value, tall }: { label: string; value: ReactNode; tall?: boolean }) {
   return (
-    <div className={cx("min-w-0 flex-1 rounded-xl bg-bg px-3", tall ? "py-4" : "py-3")}>
+    <div className={cx("min-w-0 flex-1 rounded-xl bg-bg px-3 max-sm:px-2.5", tall ? "py-4" : "py-3")}>
       <div className={cx("text-sub", tall ? "text-[14px] font-medium" : "text-[13px]")}>{label}</div>
-      <div className="mt-0.5 truncate text-[20px] font-bold text-ink">{value}</div>
+      <div className="mt-0.5 truncate text-[20px] font-bold text-ink max-lg:text-[17px] max-sm:text-[16px]">{value}</div>
     </div>
   );
 }
@@ -64,23 +64,23 @@ export function Stat({ label, value, tall }: { label: string; value: ReactNode; 
 export function PageHead({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: ReactNode }) {
   if (!back) {
     return (
-      <div className="mb-8 flex items-end justify-between gap-6">
+      <div className="mb-8 flex items-end justify-between gap-6 max-lg:mb-5">
         <div>
-          <h1 className="text-[30px] font-bold text-ink">{title}</h1>
-          {sub && <p className="mt-2 text-[17px] text-sub2">{sub}</p>}
+          <h1 className="text-[30px] font-bold text-ink max-lg:text-[24px]">{title}</h1>
+          {sub && <p className="mt-2 text-[17px] text-sub2 max-lg:text-[15px] max-lg:leading-snug">{sub}</p>}
         </div>
         {right}
       </div>
     );
   }
   return (
-    <div className="mb-8 flex min-h-[116px] items-center justify-between gap-10">
+    <div className="mb-8 flex min-h-[116px] items-center justify-between gap-10 max-lg:mb-5 max-lg:min-h-0 max-lg:flex-col-reverse max-lg:items-start max-lg:gap-4">
       <div>
         <div className="flex items-center gap-3">
           <Link href={back} aria-label="뒤로" className="grid size-10 place-items-center rounded-full bg-fill text-body hover:bg-line"><IconChevronLeft size={20} /></Link>
-          <h1 className="text-[30px] font-bold text-ink">{title}</h1>
+          <h1 className="text-[30px] font-bold text-ink max-lg:text-[24px]">{title}</h1>
         </div>
-        {sub && <p className="mt-1.5 pl-[52px] text-[17px] text-sub2">{sub}</p>}
+        {sub && <p className="mt-1.5 pl-[52px] text-[17px] text-sub2 max-lg:mt-2 max-lg:pl-0 max-lg:text-[15px] max-lg:leading-snug">{sub}</p>}
       </div>
       {right}
     </div>
@@ -89,16 +89,16 @@ export function PageHead({ title, sub, back, right }: { title: string; sub?: str
 
 export function Stepper({ steps, current }: { steps: readonly string[]; current: number }) {
   return (
-    <ol className="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-5 py-3">
+    <ol className="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-5 py-3 max-lg:gap-1.5 max-lg:px-3 max-lg:py-2">
       {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-2.5">
+        <li key={s} className="flex items-center gap-2.5 max-lg:gap-1.5">
           <span className="flex items-center gap-2">
             <span className={cx("grid size-6 place-items-center rounded-full text-[13px] font-bold", i < current ? "bg-brand-weak text-brand" : i === current ? "bg-brand text-white" : "bg-fill text-mute")}>
               {i < current ? <IconCheck size={14} strokeWidth={2.6} /> : i + 1}
             </span>
-            <span className={cx("whitespace-nowrap text-[15px]", i === current ? "font-bold text-ink" : i < current ? "font-medium text-sub" : "font-medium text-mute")}>{s}</span>
+            <span className={cx("whitespace-nowrap text-[15px]", i !== current && "max-lg:hidden", i === current ? "font-bold text-ink" : i < current ? "font-medium text-sub" : "font-medium text-mute")}>{s}</span>
           </span>
-          {i < steps.length - 1 && <span className={cx("h-0.5 w-5 rounded-full", i < current ? "bg-brand" : "bg-line")} />}
+          {i < steps.length - 1 && <span className={cx("h-0.5 w-5 rounded-full max-lg:w-3", i < current ? "bg-brand" : "bg-line")} />}
         </li>
       ))}
     </ol>

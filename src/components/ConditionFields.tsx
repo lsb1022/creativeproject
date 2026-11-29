@@ -36,7 +36,7 @@ export function ConditionFields(p: Props) {
         <div className="flex h-14 items-center gap-2.5 rounded-xl bg-bg px-4">
           <button type="button" onClick={() => date.current?.showPicker()} className="relative flex flex-1 items-center gap-2.5 text-left">
             <IconCalendar size={20} className="text-body" />
-            <span className="text-[17px] font-bold">{long(s)} – {long(e)}</span>
+            <span className="text-[17px] font-bold max-sm:text-[15px]">{long(s)} – {long(e)}</span>
             <input ref={date} type="date" name="startDate" min={p.minDate} value={start} onChange={(ev) => ev.target.value && setStart(ev.target.value)} aria-label="시작일" className="pointer-events-none absolute bottom-0 left-0 size-px opacity-0" />
           </button>
           <label className="relative text-[15px] font-medium text-sub2">
@@ -50,7 +50,7 @@ export function ConditionFields(p: Props) {
       <section>
         <div className="flex items-end justify-between">
           <h2 className="text-[20px] font-bold">총예산</h2>
-          <span className="text-[24px] font-bold text-brand-strong">{budget >= 2000 ? "상관없음" : `${budget.toLocaleString("ko-KR")}만원 이내`}</span>
+          <span className="text-[24px] font-bold text-brand-strong max-sm:text-[20px]">{budget >= 2000 ? "상관없음" : `${budget.toLocaleString("ko-KR")}만원 이내`}</span>
         </div>
         <div className="relative mt-1 h-9">
           <div className="absolute inset-x-0 top-3.5 h-2 rounded bg-brand-weak" />
@@ -61,16 +61,16 @@ export function ConditionFields(p: Props) {
         <div className="mt-1 flex justify-between text-[13px] text-sub2"><span>100만원</span><span>2,000만원+</span></div>
       </section>
       <section>
-        <div className="mb-2.5 flex items-baseline gap-2">
+        <div className="mb-2.5 flex items-baseline gap-2 max-lg:flex-col max-lg:gap-1">
           <h2 className="text-[20px] font-bold">가게 위치 안내</h2>
           <span className="text-[14px] text-mute">광고에 꼭 들어가요. 이 건물에 가게가 있다고 오해하지 않게요</span>
         </div>
-        <div className="flex gap-3">
-          <label className="flex h-14 flex-[418] items-center gap-2.5 rounded-xl bg-bg px-4">
+        <div className="flex gap-3 max-sm:flex-col">
+          <label className="flex h-14 flex-[418] items-center max-sm:flex-none gap-2.5 rounded-xl bg-bg px-4">
             <span className="shrink-0 text-[14px] font-medium text-mute">위치 문구</span>
             <input name="locationLine" defaultValue={p.locationLine} required placeholder="홍대입구역 3번 출구, 도보 3분" className="min-w-0 flex-1 bg-transparent text-[16px] font-bold placeholder:font-medium placeholder:text-faint focus:outline-none" />
           </label>
-          <label className="flex h-14 flex-[290] items-center gap-2.5 rounded-xl bg-bg px-4">
+          <label className="flex h-14 flex-[290] items-center max-sm:flex-none gap-2.5 rounded-xl bg-bg px-4">
             <span className="shrink-0 text-[14px] font-medium text-mute">QR 주소</span>
             <input name="qrUrl" defaultValue={p.qrUrl.replace(/^https?:\/\//, "")} required placeholder="haeum.kr/map" className="min-w-0 flex-1 bg-transparent text-[16px] font-bold placeholder:font-medium placeholder:text-faint focus:outline-none" />
           </label>

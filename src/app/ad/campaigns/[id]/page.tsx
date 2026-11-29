@@ -29,23 +29,23 @@ export default async function ConditionsPage({ params, searchParams }: PageProps
       <input type="hidden" name="sizeTier" value={tier} />
       <PageHead title="잘 보이고 잘 어울릴 벽을 찾을게요." sub="동네, 기간, 예산을 고르고 아래 버튼을 누르세요." back="/ad/new" right={<Stepper steps={AD_STEPS} current={1} />} />
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
-      <div className="flex gap-6">
-        <Card className="flex w-[520px] shrink-0 flex-col gap-4">
-          <div className="grid h-[440px] place-items-center rounded-2xl bg-bg">
+      <div className="flex gap-6 max-lg:flex-col">
+        <Card className="flex w-[520px] shrink-0 flex-col gap-4 max-lg:w-full">
+          <div className="grid h-[440px] place-items-center max-lg:h-[300px] rounded-2xl bg-bg">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.fileUrl} alt="" className="max-h-[382px] max-w-[380px] rounded shadow-[0_6px_20px_rgba(0,0,0,0.18)]" />
+            <img src={c.fileUrl} alt="" className="max-h-[382px] max-w-[380px] rounded max-lg:max-h-[260px] max-lg:max-w-[70%] shadow-[0_6px_20px_rgba(0,0,0,0.18)]" />
           </div>
           <div className="flex items-center justify-between gap-2.5">
             <span className="truncate text-[17px] font-bold">{c.fileName}</span>
             <Link href={`/ad/new?campaign=${c.id}`} className="shrink-0 text-[14px] font-medium text-brand-strong">다른 파일</Link>
           </div>
-          <div className="flex h-[72px] items-center gap-2.5 rounded-[14px] bg-bg px-4">
+          <div className="flex h-[72px] items-center gap-2.5 rounded-[14px] bg-bg px-4 max-sm:px-3">
             <span className="text-[20px] font-bold">{TIERS[tier].label}</span>
-            <span className="flex-1 text-[17px] font-medium text-sub">{size.widthM} × {size.heightM}m</span>
+            <span className="flex-1 text-[17px] font-medium text-sub max-sm:text-[15px]">{size.widthM} × {size.heightM}m</span>
             <Link href={`?size=${next}`} scroll={false} className="flex h-11 items-center gap-1.5 rounded-[10px] border border-line bg-white px-3.5 text-[14px] font-bold text-body"><IconPencil size={16} />크기 바꾸기</Link>
           </div>
         </Card>
-        <Card className="flex min-h-[640px] flex-1 flex-col gap-[18px]">
+        <Card className="flex min-h-[640px] flex-1 flex-col gap-[18px] max-lg:min-h-0">
           <ConditionFields districts={DISTRICTS} district={c.district} startDate={iso(c.startDate)} minDate={iso(addDays(new Date(), 14))} weeks={c.weeks} budget={Math.round(c.budget / 10_000)} locationLine={c.locationLine} qrUrl={c.qrUrl} />
           <div className="mt-auto flex h-[62px] items-center gap-2.5 rounded-2xl bg-brand-weak px-5 text-brand-strong">
             <IconPin size={20} />

@@ -41,17 +41,17 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
       <input type="hidden" name="posV" value={posV} />
       <PageHead title="비용을 확인해주세요." sub="금액을 확인하고 신청하기를 누르세요." back={`/ad/campaigns/${c.id}/walls/${w.id}`} right={<Stepper steps={AD_STEPS} current={4} />} />
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
-      <div className="flex gap-6">
-        <Card className="flex h-[640px] min-w-0 flex-1 flex-col gap-3.5">
-          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} posU={posU} posV={posV} renderUrl={posU === 0.5 && posV === 0.5 ? renderFor(w.photoUrl, c.fileName) : null} className="!aspect-auto h-[380px] shrink-0 rounded-2xl" />
+      <div className="flex gap-6 max-lg:flex-col">
+        <Card className="flex h-[640px] min-w-0 flex-1 flex-col gap-3.5 max-lg:h-auto max-lg:flex-none">
+          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} posU={posU} posV={posV} renderUrl={posU === 0.5 && posV === 0.5 ? renderFor(w.photoUrl, c.fileName) : null} className="!aspect-auto h-[380px] shrink-0 rounded-2xl max-lg:h-[62vw] max-lg:min-h-[240px]" />
           {info.map(([k, v]) => (
             <div key={k} className="flex h-9 items-center justify-between">
-              <span className="text-[17px] font-medium text-sub">{k}</span>
-              <span className="text-[18px] font-bold">{v}</span>
+              <span className="shrink-0 text-[17px] font-medium text-sub max-sm:text-[15px]">{k}</span>
+              <span className="truncate pl-3 text-[18px] font-bold max-sm:text-[16px]">{v}</span>
             </div>
           ))}
         </Card>
-        <Card className="flex h-[640px] w-[528px] shrink-0 flex-col gap-2.5">
+        <Card className="flex h-[640px] w-[528px] shrink-0 flex-col gap-2.5 max-lg:h-auto max-lg:w-full">
           <p className="text-[15px] text-sub">총비용</p>
           <p className="text-[34px] font-bold">{won(o.total)}</p>
           <hr className="border-line" />
@@ -61,17 +61,17 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
               <span className="font-bold">{won(v)}</span>
             </div>
           ))}
-          <div className="flex h-[76px] items-center gap-4 rounded-[18px] bg-bg px-5">
-            <span className="grid size-[52px] place-items-center rounded-[14px] bg-white text-brand"><IconCheck size={26} /></span>
+          <div className="flex h-[76px] items-center gap-4 rounded-[18px] bg-bg px-5 max-sm:h-auto max-sm:gap-3 max-sm:px-4 max-sm:py-3">
+            <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-white text-brand"><IconCheck size={26} /></span>
             <div>
-              <p className="text-[19px] font-bold">허가, 설치, 철거 포함</p>
-              <p className="mt-1 text-[15px] text-sub">등록된 옥외광고 업체가 구청 허가부터 진행해요</p>
+              <p className="text-[19px] font-bold max-sm:text-[17px]">허가, 설치, 철거 포함</p>
+              <p className="mt-1 text-[15px] text-sub max-sm:text-[13px] max-sm:leading-snug">등록된 옥외광고 업체가 구청 허가부터 진행해요</p>
             </div>
           </div>
-          <div className="mt-auto flex flex-col gap-2.5">
+          <div className="mt-auto flex flex-col gap-2.5 max-lg:mt-4">
             <PayMethods />
             <Button block disabled={taken}>{taken ? "그 기간에는 이미 광고가 있어요" : "신청하기"}</Button>
-            <p className="text-center text-[14px] text-sub2">{fmtLong(addDays(c.startDate, -14))}까지 취소하면 전액 돌려드려요. 지금은 테스트 결제예요</p>
+            <p className="text-center text-[14px] leading-snug text-sub2">{fmtLong(addDays(c.startDate, -14))}까지 취소하면 전액 돌려드려요. 지금은 테스트 결제예요</p>
           </div>
         </Card>
       </div>

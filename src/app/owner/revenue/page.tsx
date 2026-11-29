@@ -12,7 +12,7 @@ export default async function RevenuePage() {
   return (
     <div className="mx-auto max-w-[880px]">
       <PageHead title="수익" back="/owner" />
-      <div className="mb-6 flex gap-3">
+      <div className="mb-6 flex gap-3 max-sm:flex-col">
         <Stat label="받은 돈" value={won(sum("PAID"))} />
         <Stat label="받을 돈" value={won(sum("SCHEDULED"))} />
         <Stat label="정산 계좌" value={user.bankAccount ?? "등록 전"} />
@@ -22,9 +22,9 @@ export default async function RevenuePage() {
       ) : (
         <Card className="divide-y divide-line !py-2">
           {list.map((p) => (
-            <div key={p.id} className="flex items-center justify-between gap-4 py-4 text-[15px]">
+            <div key={p.id} className="flex items-center justify-between gap-4 py-4 text-[15px] max-md:flex-col max-md:items-start max-md:gap-2">
               <span><b>{p.booking.campaign.brand}</b><span className="ml-3 text-sub">{p.booking.wall.name}</span></span>
-              <span className="flex items-center gap-3">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="text-sm text-mute">{fmtDate(p.dueDate)} {p.status === "PAID" ? "입금" : "입금 예정"}</span>
                 <b>{won(p.amount)}</b>
                 <Badge tone={p.status === "PAID" ? "green" : p.status === "CANCELLED" ? "grey" : "blue"}>{p.status === "PAID" ? "입금 완료" : p.status === "CANCELLED" ? "취소" : "예정"}</Badge>

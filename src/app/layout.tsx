@@ -17,10 +17,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="h-20 bg-white" />}>
+        <Suspense fallback={<div className="h-14 bg-white lg:h-20" />}>
           <Header />
         </Suspense>
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-16 pb-16 pt-10">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pb-24 pt-6 md:px-10 lg:px-16 lg:pb-16 lg:pt-10">
           <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-white" />}>{children}</Suspense>
         </main>
       </body>

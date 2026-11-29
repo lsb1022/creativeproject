@@ -31,13 +31,13 @@ export async function Header() {
     ? (await db.select({ n: count() }).from(notifications).where(and(eq(notifications.userId, user.id), eq(notifications.read, false))))[0].n
     : 0;
   return (
-    <header className="sticky top-0 z-40 h-20 bg-white">
-      <div className="relative mx-auto flex h-full max-w-[1440px] items-center justify-between px-16">
-        <Link href={user ? HOME[user.role] : "/"} className="text-[30px] font-bold text-brand">WALLIT</Link>
+    <header className="sticky top-0 z-40 h-14 bg-white lg:h-20">
+      <div className="relative mx-auto flex h-full max-w-[1440px] items-center justify-between px-5 md:px-10 lg:px-16">
+        <Link href={user ? HOME[user.role] : "/"} className="text-[24px] font-bold text-brand lg:text-[30px]">WALLIT</Link>
         {user && <NavLinks items={NAV[user.role]} />}
         {user ? (
-          <div className="flex items-center gap-5">
-            <Link href="/support" className="px-2 py-3 text-[15px] font-medium text-sub hover:text-ink">고객센터</Link>
+          <div className="flex items-center gap-3 lg:gap-5">
+            <Link href="/support" className="max-sm:hidden px-2 py-3 text-[15px] font-medium text-sub hover:text-ink">고객센터</Link>
             <Link href="/notifications" aria-label="알림" className="relative grid size-7 place-items-center text-sub hover:text-ink">
               <IconBell size={24} />
               {unread > 0 && <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-danger" />}

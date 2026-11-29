@@ -51,7 +51,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           <div className="mt-4 flex flex-wrap gap-2 text-[14px]">
             {HARMONY_ITEMS.map((i) => <span key={i.key} className="rounded-xl bg-bg px-3 py-2.5 text-body">{i.label} <b>{review[i.key]} / 5</b></span>)}
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-5">
+          <div className="mt-5 grid grid-cols-2 gap-5 max-sm:grid-cols-1">
             <div>
               <p className="mb-2 text-[14px] font-medium text-sub">올린 시안</p>
               <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} className="rounded-2xl" />
@@ -63,7 +63,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
               </div>
             )}
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-5">
+          <div className="mt-5 grid grid-cols-2 gap-5 max-sm:grid-cols-1">
             {review.revisedFileUrl && (
               <form action={respondRevision}>
                 <input type="hidden" name="bookingId" value={b.id} />
@@ -81,9 +81,9 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         </Card>
       )}
 
-      <div className="flex gap-6">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} renderUrl={b.fileUrl === b.campaign.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(w.photoUrl, b.campaign.fileName) : null} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl" />
-        <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-[18px]">
+      <div className="flex gap-6 max-lg:flex-col">
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} renderUrl={b.fileUrl === b.campaign.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(w.photoUrl, b.campaign.fileName) : null} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
+        <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-[18px] max-lg:h-auto max-lg:w-full">
           <div><Badge tone={st.tone}>{st.label}</Badge></div>
           <h2 className="text-[22px] font-bold">진행은 WALLIT이 챙길게요.</h2>
           <ol className="flex flex-col gap-4">
@@ -106,7 +106,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
               <p className="mt-0.5 font-medium">알림으로 바로 알려드려요</p>
             </div>
           </div>
-          <div className="mt-auto flex flex-col gap-[18px] pb-16">
+          <div className="mt-auto flex flex-col gap-[18px] pb-16 max-lg:pb-0">
             <LinkButton href="/ad" block>홈으로</LinkButton>
             {cancellable && (
               <form action={cancelBooking}><input type="hidden" name="bookingId" value={b.id} /><button className="text-[15px] font-medium text-sub2 underline underline-offset-2">신청 취소하기</button></form>

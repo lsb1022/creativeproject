@@ -24,13 +24,13 @@ export default async function InstallPage({ searchParams }: PageProps<"/admin/in
             <li key={b.id} className="rounded-card bg-white p-5">
               <form action={advanceBooking} className="flex flex-wrap items-center gap-4">
                 <input type="hidden" name="bookingId" value={b.id} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2"><b className="text-lg">{b.campaign.brand}</b><Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge></div>
+                <div className="min-w-0 flex-1 max-sm:basis-full">
+                  <div className="flex flex-wrap items-center gap-2"><b className="text-lg">{b.campaign.brand}</b><Badge tone={BOOKING_STATUS[b.status].tone}>{BOOKING_STATUS[b.status].label}</Badge></div>
                   <p className="mt-1 text-sm text-sub">{b.wall.name}, {fmtRange(b.startDate, b.endDate)}, {b.adWidthM} × {b.adHeightM}m</p>
                   {b.installer && <p className="mt-1 text-sm text-body">설치 업체: {b.installer}</p>}
                 </div>
-                {b.status === "PERMIT" && <input name="installer" className="field !w-72" placeholder="설치 업체 (등록 옥외광고사업자)" />}
-                <Button size="sm">{NEXT[b.status]}</Button>
+                {b.status === "PERMIT" && <input name="installer" className="field !w-72 max-sm:!w-full" placeholder="설치 업체 (등록 옥외광고사업자)" />}
+                <Button size="sm" className="max-sm:w-full">{NEXT[b.status]}</Button>
               </form>
             </li>
           ))}

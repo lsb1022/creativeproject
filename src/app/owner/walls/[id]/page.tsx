@@ -19,9 +19,9 @@ export default async function WallAnalysisPage({ params }: PageProps<"/owner/wal
   return (
     <div>
       <PageHead title="벽을 분석했어요." sub="점선이 광고를 걸 수 있는 구역이에요. 운영자가 확인한 뒤 공개돼요." back="/owner" right={<Badge tone={WALL_STATUS[w.status].tone}>{WALL_STATUS[w.status].label}</Badge>} />
-      <div className="flex gap-6">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} showZone className="min-w-0 flex-1 self-start rounded-3xl" />
-        <div className="flex w-[432px] shrink-0 flex-col gap-4">
+      <div className="flex gap-6 max-lg:flex-col">
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} showZone className="min-w-0 flex-1 self-start rounded-3xl max-lg:w-full max-lg:flex-none" />
+        <div className="flex w-[432px] shrink-0 flex-col gap-4 max-lg:w-full">
           <Card>
             <h2 className="text-[22px] font-bold">{w.name}</h2>
             {w.aiNote && <div className="mt-3"><Notice tone={w.aiSource === "ai" ? "blue" : "grey"}>{w.aiNote}</Notice></div>}

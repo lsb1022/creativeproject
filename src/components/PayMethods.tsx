@@ -20,7 +20,7 @@ export function PayMethods() {
       <input type="hidden" name="method" value={sel} />
       <div className="grid grid-cols-3 gap-2">
         {METHODS.map((m) => (
-          <button key={m.key} type="button" onClick={() => setSel(m.key)} className={`flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-[15px] ${sel === m.key ? "bg-brand-weak font-bold text-brand-strong outline outline-[1.5px] -outline-offset-1 outline-[#b0c9f5]" : "border border-line bg-white font-medium text-body"}`}>
+          <button key={m.key} type="button" onClick={() => setSel(m.key)} className={`flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] text-[15px] max-sm:text-[13px] ${sel === m.key ? "bg-brand-weak font-bold text-brand-strong outline outline-[1.5px] -outline-offset-1 outline-[#b0c9f5]" : "border border-line bg-white font-medium text-body"}`}>
             {m.icon}{m.key}
           </button>
         ))}

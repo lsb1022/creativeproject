@@ -26,16 +26,16 @@ export default async function WallDetail({ params, searchParams }: PageProps<"/a
   return (
     <form action={`/ad/campaigns/${c.id}/apply/${w.id}`}>
       <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요. 광고를 끌어서 옮길 수 있어요." back={`/ad/campaigns/${c.id}/walls`} right={<Stepper steps={AD_STEPS} current={3} />} />
-      <div className="flex gap-6">
+      <div className="flex gap-6 max-lg:flex-col">
         {front && w.adQuad && w.zoneWidthM && w.zoneHeightM ? (
-          <FrontView photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} className="h-[640px] min-w-0 flex-1 rounded-3xl">
+          <FrontView photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} className="h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none">
           <div className="absolute left-4 top-4 flex gap-1 rounded-[14px] bg-white p-[5px] shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
             <Link href="?" scroll={false} className={tab(!front)}>사진</Link>
             <Link href="?view=front" scroll={false} className={tab(front)}>정면</Link>
           </div>
           </FrontView>
         ) : (
-          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} outline movable label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl">
+          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} outline movable label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none">
           <div className="absolute left-4 top-4 flex gap-1 rounded-[14px] bg-white p-[5px] shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
             <Link href="?" scroll={false} className={tab(!front)}>사진</Link>
             <Link href="?view=front" scroll={false} className={tab(front)}>정면</Link>
@@ -43,7 +43,7 @@ export default async function WallDetail({ params, searchParams }: PageProps<"/a
             <span className="pointer-events-none absolute bottom-[26px] left-1/2 flex h-[38px] w-[260px] -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]"><IconHand size={18} />끌어서 자리 옮기기</span>
           </WallPreview>
         )}
-        <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4">
+        <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4 max-lg:h-auto max-lg:w-full">
           <h2 className="text-[22px] font-bold">{w.facing}</h2>
           <div className="flex gap-3">
             <Stat tall label={`${c.weeks}주 노출`} value={`${man(o.exposure)} 회`} />

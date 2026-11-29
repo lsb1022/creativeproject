@@ -14,7 +14,7 @@ export function Dropzone({ campaignId }: { campaignId?: string }) {
   };
   return (
     <div
-      className={`flex h-[560px] flex-col items-center justify-center gap-5 rounded-3xl border-2 border-dashed bg-white ${over ? "border-brand bg-brand-weak/40" : "border-[#b0c9f5]"}`}
+      className={`flex h-[560px] flex-col max-lg:h-[380px] max-sm:px-4 max-sm:text-center items-center justify-center gap-5 rounded-3xl border-2 border-dashed bg-white ${over ? "border-brand bg-brand-weak/40" : "border-[#b0c9f5]"}`}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => {

@@ -12,20 +12,20 @@ export default function Home() {
   return (
     <div className="pt-2">
       <div className="mb-8 text-center">
-        <h1 className="text-[34px] font-bold">광고는 더 잘 보이게. 건물은 더 돋보이게.</h1>
+        <h1 className="text-balance text-[34px] font-bold max-lg:text-[24px] max-lg:leading-snug">광고는 더 잘 보이게. 건물은 더 돋보이게.</h1>
         <p className="mt-2 text-[18px] font-medium text-sub">무엇을 할까요?</p>
       </div>
-      <div className="mx-auto flex max-w-[1232px] gap-8">
+      <div className="mx-auto flex max-w-[1232px] gap-8 max-lg:flex-col max-lg:gap-5">
         {SIDES.map((s) => (
-          <div key={s.title} className="flex flex-1 flex-col gap-[18px] rounded-3xl bg-white p-7">
-            <div className="relative h-[300px] overflow-hidden rounded-2xl">
+          <div key={s.title} className="flex flex-1 flex-col gap-[18px] rounded-3xl bg-white p-7 max-sm:p-5">
+            <div className="relative h-[300px] overflow-hidden max-sm:h-[200px] rounded-2xl">
               <Image src={s.img} alt="" fill sizes="544px" className="object-cover" priority />
             </div>
             <h2 className="text-[26px] font-bold">{s.title}</h2>
             <ol className="flex flex-col gap-3">
               {s.steps.map(([icon, t], i) => (
-                <li key={t} className="flex items-center gap-3 text-[17px] font-medium">
-                  <span className="grid size-9 place-items-center rounded-full bg-brand-weak text-brand-strong">{icon}</span>
+                <li key={t} className="flex items-center gap-3 text-[17px] font-medium max-sm:text-[15px]">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-weak text-brand-strong">{icon}</span>
                   {i + 1}. {t}
                 </li>
               ))}

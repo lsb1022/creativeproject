@@ -40,8 +40,8 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
       <div className="fixed inset-0 -z-10 bg-fill" />
       <PageHead title={`잘 보이고 잘 어울리는 벽 ${top.length}곳`} sub="벽을 눌러 자세히 보고, 마음에 들면 신청하세요." back={`/ad/campaigns/${c.id}`} right={<Stepper steps={AD_STEPS} current={2} />} />
       <div className="flex flex-col gap-4">
-        <div className="flex h-[42px] items-center gap-2.5">
-          <div className="flex h-[42px] items-center gap-3 rounded-full border border-line bg-white pl-2 pr-4 text-[14px] font-medium text-body">
+        <div className="flex h-[42px] items-center gap-2.5 max-lg:h-auto max-lg:flex-wrap">
+          <div className="flex h-[42px] items-center gap-3 rounded-full border border-line bg-white pl-2 pr-4 text-[14px] font-medium text-body max-sm:h-auto max-sm:min-h-[42px] max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1 max-sm:rounded-2xl max-sm:py-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={c.fileUrl} alt="" className="h-7 w-5 rounded-[3px] object-cover" />
             <span>{TIERS[c.sizeTier].label} {c.district} 주변</span>
@@ -56,13 +56,13 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
               <Link key={p.key} href={`?purpose=${p.key}`} scroll={false} className={`flex items-center rounded-[9px] px-3.5 ${p.key === purpose ? "bg-white font-bold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.1)]" : "font-medium text-sub2"}`}>{p.label}</Link>
             ))}
           </div>
-          <div className="flex-1" />
+          <div className="flex-1 max-lg:hidden" />
           {best && <ExposureDialog footfall={count(best.wall.dailyFootfall)} footfallSource={best.wall.footfallSource} viewRatePct={VIEW_RATE * 100} viewRateSource={VIEW_RATE_SOURCE} days={c.weeks * 7} exposure={count(best.exposure)} />}
         </div>
         {top.length === 0 ? (
-          <div className="grid h-[506px] place-items-center rounded-3xl bg-white text-[17px] text-mute">조건에 맞는 벽이 아직 없어요.</div>
+          <div className="grid h-[506px] place-items-center max-lg:h-[240px] rounded-3xl bg-white text-[17px] text-mute">조건에 맞는 벽이 아직 없어요.</div>
         ) : (
-          <div className="grid grid-cols-3 items-start gap-6">
+          <div className="grid grid-cols-3 items-start gap-6 max-lg:grid-cols-2 max-lg:gap-4 max-md:grid-cols-1">
             {top.map((o, i) => (
               <div key={o.wall.id} className={`flex flex-col gap-3.5 rounded-3xl bg-white p-5 ${i === 0 ? "outline outline-[1.5px] outline-[#b0c9f5]" : ""}`}>
                 <div className="relative overflow-hidden rounded-2xl">
@@ -84,9 +84,9 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
           </div>
         )}
         {inBudget.length === 0 && top.length > 0 && <p className="text-[14px] text-sub2">예산 안에 드는 벽이 없어서 가까운 금액의 벽을 보여드려요.</p>}
-        <div className="flex h-[68px] items-center gap-3 rounded-2xl bg-white px-6">
-          <span className="grid size-10 place-items-center rounded-full bg-fill text-brand-strong"><IconPin size={20} /></span>
-          <span className="flex-1 text-[17px] font-bold text-brand-strong">지도에서 직접 찾아볼래요</span>
+        <div className="flex h-[68px] items-center gap-3 rounded-2xl bg-white px-6 max-sm:px-4">
+          <span className="grid size-10 place-items-center rounded-full bg-fill text-brand-strong max-sm:hidden"><IconPin size={20} /></span>
+          <span className="flex-1 text-[17px] font-bold text-brand-strong max-sm:text-[15px]">지도에서 직접 찾아볼래요</span>
           <LinkButton href="/walls" size="sm" className="!gap-1.5">지도 열기<IconArrowRight size={16} strokeWidth={2.4} /></LinkButton>
         </div>
       </div>

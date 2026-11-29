@@ -17,14 +17,14 @@ export default async function HarmonyList() {
       ) : (
         <ul className="space-y-3">
           {list.map((b) => (
-            <li key={b.id} className="flex items-center gap-5 rounded-card bg-white p-4">
+            <li key={b.id} className="flex items-center gap-5 rounded-card bg-white p-4 max-sm:flex-wrap max-sm:gap-3">
               <div className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-lg bg-fill"><Image src={b.fileUrl} alt="" fill sizes="68px" className="object-cover" unoptimized={b.fileUrl.startsWith("/api/")} /></div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2"><b className="text-lg">{b.campaign.brand}</b><Badge tone={BOOKING_STATUS[b.status].tone}>{b.status === "REVISION_PROPOSED" ? "광고주 답변 대기" : "심사 필요"}</Badge></div>
+              <div className="min-w-0 flex-1 max-sm:basis-[55%]">
+                <div className="flex flex-wrap items-center gap-2"><b className="text-lg">{b.campaign.brand}</b><Badge tone={BOOKING_STATUS[b.status].tone}>{b.status === "REVISION_PROPOSED" ? "광고주 답변 대기" : "심사 필요"}</Badge></div>
                 <p className="mt-1 text-sm text-sub">{b.wall.name}, {fmtRange(b.startDate, b.endDate)}, 예상 {b.estHarmony}점</p>
                 {b.ownerNote && <p className="mt-1 text-sm text-[#c96a00]">건물주 요청: {b.ownerNote}</p>}
               </div>
-              {b.status === "HARMONY_REVIEW" && <LinkButton href={`/admin/harmony/${b.id}`} size="sm">심사하기</LinkButton>}
+              {b.status === "HARMONY_REVIEW" && <LinkButton href={`/admin/harmony/${b.id}`} size="sm" className="max-sm:w-full">심사하기</LinkButton>}
             </li>
           ))}
         </ul>
