@@ -102,6 +102,8 @@ export const bookings = sqliteTable("bookings", {
   adHeightM: real("ad_height_m").notNull(),
   posU: real("pos_u").notNull().default(0.5),
   posV: real("pos_v").notNull().default(0.5),
+  /** 이 신청을 위해 따로 만들어 둔 "광고가 걸린 사진". 있으면 겹쳐 그리지 않고 이 사진을 보여준다 */
+  renderUrl: text("render_url"),
   total: integer("total").notNull(),
   spaceFee: integer("space_fee").notNull(),
   productionFee: integer("production_fee").notNull(),

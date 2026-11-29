@@ -41,28 +41,28 @@ async function main() {
 
   const wallSeeds = [
     {
-      ownerId: owner.id, name: "홍대입구역 앞 7층 건물", address: "서울 마포구 양화로 일대", district: "홍대입구역",
-      lat: 37.5568, lng: 126.9237, photo: "/walls/hongdae-main.jpg", floors: 7, wallWidthM: 14, wallHeightM: 21,
-      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 12.8, zoneHeightM: 8.8,
-      quad: [[0.304, 0.059], [0.608, 0.163], [0.608, 0.449], [0.304, 0.391]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      ownerId: owner.id, name: "홍대입구역 앞 4층 상가", address: "서울 마포구 양화로 일대", district: "홍대입구역",
+      lat: 37.5568, lng: 126.9237, photo: "/walls/hongdae-main.jpg", floors: 4, wallWidthM: 13, wallHeightM: 15,
+      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 7.5, zoneHeightM: 8,
+      quad: [[0.575, 0.252], [0.798, 0.327], [0.798, 0.663], [0.575, 0.646]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
     {
       ownerId: owner.id, name: "홍대입구역 교차로 건물", address: "서울 마포구 홍익로 일대", district: "홍대입구역",
-      lat: 37.5559, lng: 126.9226, photo: "/walls/hongdae-cross.jpg", floors: 10, wallWidthM: 15.5, wallHeightM: 30,
-      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 14, zoneHeightM: 14,
-      quad: [[0.36, 0.059], [0.608, 0.059], [0.608, 0.43], [0.36, 0.43]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
+      lat: 37.5559, lng: 126.9226, photo: "/walls/hongdae-cross.jpg", floors: 9, wallWidthM: 11, wallHeightM: 30,
+      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 7, zoneHeightM: 14,
+      quad: [[0.508, 0.075], [0.628, 0.127], [0.628, 0.484], [0.508, 0.469]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
     },
     {
       ownerId: owner2.id, name: "연남동 골목 벽돌 건물", address: "서울 마포구 동교로 일대", district: "연남동",
       lat: 37.5625, lng: 126.9258, photo: "/walls/yeonnam-brick.jpg", floors: 4, wallWidthM: 9, wallHeightM: 14,
-      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 6, zoneHeightM: 6.1,
-      quad: [[0.577, 0.078], [0.816, 0.137], [0.816, 0.469], [0.577, 0.469]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
+      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 6, zoneHeightM: 6.5,
+      quad: [[0.757, 0.046], [0.956, 0.099], [0.956, 0.482], [0.757, 0.473]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
     },
     {
       ownerId: owner2.id, name: "합정역 콘크리트 건물", address: "서울 마포구 독막로 일대", district: "합정역",
-      lat: 37.5496, lng: 126.9139, photo: "/walls/hapjeong-concrete.jpg", floors: 6, wallWidthM: 16, wallHeightM: 21,
-      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 7.3, zoneHeightM: 10,
-      quad: [[0.503, 0.052], [0.707, 0.052], [0.707, 0.469], [0.503, 0.469]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      lat: 37.5496, lng: 126.9139, photo: "/walls/hapjeong-concrete.jpg", floors: 5, wallWidthM: 11, wallHeightM: 19,
+      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 7, zoneHeightM: 12,
+      quad: [[0.545, 0.088], [0.704, 0.182], [0.704, 0.589], [0.545, 0.567]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
   ];
 
@@ -84,7 +84,7 @@ async function main() {
   const pending = await tone("/walls/red-corner.jpg");
   await db.insert(s.walls).values({
     ownerId: owner.id, name: "상수동 붉은 벽돌 건물", address: "서울 마포구 와우산로 일대", district: "상수동", lat: 37.5479, lng: 126.9229,
-    photoUrl: "/walls/red-corner.jpg", photoW: pending.W, photoH: pending.H, floors: 5, wallWidthM: 14, wallHeightM: 17,
+    photoUrl: "/walls/red-corner.jpg", photoW: pending.W, photoH: pending.H, floors: 4, wallWidthM: 12, wallHeightM: 14,
     facing: "골목 모퉁이에서 보여요", toneHex: pending.hex, zoning: "NEIGHBORHOOD",
     condCommercial: true, condFloors: true, condNoRoofSign: true, condNoViolation: true, condConsent: false,
     categories: "식음료", dailyFootfall: ZONING.NEIGHBORHOOD.footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "REVIEW",
@@ -109,7 +109,7 @@ async function main() {
     ])
     .returning();
 
-  async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number } = {}) {
+  async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number; renderUrl?: string } = {}) {
     const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
     const q = quote(c.sizeTier, c.weeks, w.dailyFootfall);
     const startDate = opts.startDate ?? c.startDate;
@@ -118,7 +118,7 @@ async function main() {
       .values({
         campaignId: c.id, wallId: w.id, status, fileUrl: c.fileUrl, adWidthM: size.widthM, adHeightM: size.heightM, ...q,
         exposure: exposureFor(w.dailyFootfall, c.weeks * 7), estHarmony: estimateHarmony(c.toneHex, w.toneHex, size.shrunk),
-        harmonyScore: opts.harmonyScore, ownerDeadline: status === "OWNER_REVIEW" ? addDays(new Date(), 3) : null,
+        harmonyScore: opts.harmonyScore, renderUrl: opts.renderUrl, ownerDeadline: status === "OWNER_REVIEW" ? addDays(new Date(), 3) : null,
         startDate, endDate: addDays(startDate, c.weeks * 7 - 1),
       })
       .returning();
@@ -126,10 +126,10 @@ async function main() {
     return b;
   }
 
-  const b1 = await book(winter, walls[0], "OWNER_REVIEW", { harmonyScore: 92 });
+  const b1 = await book(winter, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/generated/hongdae-main.jpg" });
   await db.insert(s.harmonyReviews).values({ bookingId: b1.id, reviewer: admin.name, color: 5, scale: 4, alignment: 5, density: 5, context: 4, total: 92, required: true });
   await book(sale, walls[3], "HARMONY_REVIEW");
-  const b3 = await book(winter, walls[1], "LIVE", { startDate: addDays(new Date(new Date().toDateString()), -10), harmonyScore: 88 });
+  const b3 = await book(winter, walls[1], "LIVE", { startDate: addDays(new Date(new Date().toDateString()), -10), harmonyScore: 88, renderUrl: "/generated/hongdae-cross.jpg" });
   await db.insert(s.harmonyReviews).values({ bookingId: b3.id, reviewer: admin.name, color: 4, scale: 5, alignment: 4, density: 5, context: 4, total: 88, required: true });
   await db.insert(s.payouts).values({ bookingId: b3.id, ownerId: owner.id, amount: b3.spaceFee, status: "SCHEDULED", dueDate: addDays(b3.endDate, 7) });
 

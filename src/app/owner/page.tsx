@@ -55,7 +55,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
             {waiting.map((b) => (
               <div key={b.id} className="flex h-[470px] gap-6 rounded-3xl bg-white p-6 max-md:h-auto max-md:flex-col max-md:gap-4 max-md:p-4 outline outline-[1.5px] -outline-offset-1 outline-[#b0c9f5]">
                 <div className="relative w-[340px] shrink-0 overflow-hidden rounded-2xl max-md:h-[62vw] max-md:w-full">
-                  <WallPreview photoUrl={b.wall.photoUrl} photoW={b.wall.photoW} photoH={b.wall.photoH} quad={b.wall.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (b.wall.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (b.wall.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} renderUrl={b.fileUrl === b.campaign.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(b.wall.photoUrl, b.campaign.fileName) : null} className="!aspect-auto h-full" />
+                  <WallPreview photoUrl={b.wall.photoUrl} photoW={b.wall.photoW} photoH={b.wall.photoH} quad={b.wall.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (b.wall.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (b.wall.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} renderUrl={b.renderUrl ?? (b.fileUrl === b.campaign.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(b.wall.photoUrl, b.campaign.fileName) : null)} className="!aspect-auto h-full" />
                   <div className="absolute left-3 top-3"><Badge tone="solidRed">새 요청</Badge></div>
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">

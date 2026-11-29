@@ -82,7 +82,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       )}
 
       <div className="flex gap-6 max-lg:flex-col">
-        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} renderUrl={b.fileUrl === b.campaign.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(w.photoUrl, b.campaign.fileName) : null} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
+        <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} {...frac} posU={b.posU} posV={b.posV} renderUrl={b.renderUrl ?? (b.fileUrl === b.campaign.fileUrl && b.posU === 0.5 && b.posV === 0.5 ? renderFor(w.photoUrl, b.campaign.fileName) : null)} className="!aspect-auto h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
         <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-[18px] max-lg:h-auto max-lg:w-full">
           <div><Badge tone={st.tone}>{st.label}</Badge></div>
           <h2 className="text-[22px] font-bold">진행은 WALLIT이 챙길게요.</h2>
