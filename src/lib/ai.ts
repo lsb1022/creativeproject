@@ -33,19 +33,26 @@ async function ask<T>(images: Buffer[], prompt: string, name: string, schema: Sc
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 1024,
+        // 모델이 답하기 전에 생각하는 데 토큰을 쓰므로 넉넉히 준다
+        max_tokens: 12000,
         tools: [{ name, description: "분석 결과를 기록한다", input_schema: schema }],
-        tool_choice: { type: "tool", name },
-        messages: [{ role: "user", content: [...(await Promise.all(images.map(toBlock))), { type: "text", text: prompt }] }],
+        // 최신 모델은 도구를 강제로 지정할 수 없어서, 지시문으로 도구 호출을 요구한다
+        tool_choice: { type: "auto" },
+        messages: [{ role: "user", content: [...(await Promise.all(images.map(toBlock))), { type: "text", text: `${prompt}\n\n설명 없이 반드시 ${name} 도구를 한 번 호출해서 결과를 기록하라.` }] }],
       }),
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(90_000),
     });
     if (!res.ok) {
       console.error("[ai]", res.status, (await res.text()).slice(0, 300));
       return null;
     }
-    const json = (await res.json()) as { content: { type: string; input?: T }[] };
-    return json.content.find((c) => c.type === "tool_use")?.input ?? null;
+    const json = (await res.json()) as { content: { type: string; input?: T; text?: string }[] };
+    const tool = json.content.find((c) => c.type === "tool_use")?.input;
+    if (tool) return tool;
+    // 도구를 부르지 않고 글로 답했으면 그 안의 JSON 을 읽어 본다
+    const m = json.content.map((c) => c.text ?? "").join("").match(/\{[\s\S]*\}/);
+    if (!m) console.error("[ai] no structured result", JSON.stringify(json).slice(0, 300));
+    return m ? (JSON.parse(m[0]) as T) : null;
   } catch (e) {
     console.error("[ai]", (e as Error).message);
     return null;
@@ -80,7 +87,16 @@ note 에는 무엇을 기준으로 쟀는지 한국어 한 문장으로 적는�
       required: ["corners", "wall_width_m", "wall_height_m", "zone_width_m", "zone_height_m", "floors", "note"],
     },
   );
-  if (!r || !Array.isArray(r.corners) || r.corners.length !== 4) return null;
+  if (!r) return null;
+  // 모서리가 문자열이나 한 줄 배열로 올 때가 있어서 모양을 맞춘다
+  let corners: unknown = r.corners;
+  if (typeof corners === "string") { try { corners = JSON.parse(corners); } catch { corners = null; } }
+  if (Array.isArray(corners) && corners.length === 8 && corners.every((v) => typeof v === "number")) corners = [0, 1, 2, 3].map((i) => [(corners as number[])[i * 2], (corners as number[])[i * 2 + 1]]);
+  if (!Array.isArray(corners) || corners.length !== 4 || !corners.every((p) => Array.isArray(p) && p.length >= 2)) {
+    console.error("[ai] unexpected corners", JSON.stringify(r).slice(0, 300));
+    return null;
+  }
+  r.corners = corners as number[][];
   const round = (v: number) => Math.round(Number(v) * 10) / 10;
   return {
     quad: r.corners.map((p) => [Number(clamp01(p[0]).toFixed(4)), Number(clamp01(p[1]).toFixed(4))] as [number, number]),
