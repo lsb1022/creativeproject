@@ -4,8 +4,8 @@ import { IconCamera, IconCheck, IconImage, IconPin, IconSpark, IconWon } from "@
 import { LinkButton } from "@/components/ui";
 
 const SIDES: { title: string; img: string; steps: [ReactNode, string][]; cta: string; href: string }[] = [
-  { title: "광고하기", img: "/samples/mural-cutout.jpg", steps: [[<IconImage key="a" size={18} />, "광고 파일 올리기"], [<IconPin key="b" size={18} />, "잘 보이고 잘 어울리는 벽 추천받기"], [<IconCheck key="c" size={18} />, "신청하면 허가와 설치까지"]], cta: "광고 시작하기", href: "/ad/new" },
-  { title: "벽 빌려주기", img: "/samples/mural-orim.jpg", steps: [[<IconCamera key="a" size={18} />, "휴대폰으로 벽 찍기"], [<IconSpark key="b" size={18} />, "어울리는 광고만 골라서 승인"], [<IconWon key="c" size={18} />, "건물은 돋보이고 수익도 받기"]], cta: "벽 등록하기", href: "/owner/walls/new" },
+  { title: "광고하기", img: "/samples/landing-ad.jpg", steps: [[<IconImage key="a" size={18} />, "광고 파일 올리기"], [<IconPin key="b" size={18} />, "잘 보이고 잘 어울리는 벽 추천받기"], [<IconCheck key="c" size={18} />, "신청하면 허가와 설치까지"]], cta: "광고 시작하기", href: "/ad/new" },
+  { title: "벽 빌려주기", img: "/samples/landing-wall.jpg", steps: [[<IconCamera key="a" size={18} />, "휴대폰으로 벽 찍기"], [<IconSpark key="b" size={18} />, "어울리는 광고만 골라서 승인"], [<IconWon key="c" size={18} />, "건물은 돋보이고 수익도 받기"]], cta: "벽 등록하기", href: "/owner/walls/new" },
 ];
 
 export default function Home() {
@@ -19,7 +19,7 @@ export default function Home() {
         {SIDES.map((s) => (
           <div key={s.title} className="flex flex-1 flex-col gap-[18px] rounded-3xl bg-white p-7 max-sm:p-5">
             <div className="relative h-[300px] overflow-hidden max-sm:h-[200px] rounded-2xl">
-              <Image src={s.img} alt="" fill sizes="544px" className="object-cover" priority />
+              <Image src={s.img} alt="" fill sizes="(max-width: 1024px) 100vw, 544px" className="object-cover object-top" priority />
             </div>
             <h2 className="text-[26px] font-bold">{s.title}</h2>
             <ol className="flex flex-col gap-3">
