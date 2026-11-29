@@ -42,27 +42,27 @@ async function main() {
   const wallSeeds = [
     {
       ownerId: owner.id, name: "홍대입구역 앞 7층 건물", address: "서울 마포구 양화로 일대", district: "홍대입구역",
-      lat: 37.5568, lng: 126.9237, photo: "/walls/brick-loft.jpg", floors: 7, wallWidthM: 19.6, wallHeightM: 22,
-      facing: "주차장 건너 큰길에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 13.4, zoneHeightM: 11,
-      quad: [[0.283, 0.166], [0.752, 0.203], [0.758, 0.625], [0.279, 0.619]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      lat: 37.5568, lng: 126.9237, photo: "/walls/hongdae-main.jpg", floors: 7, wallWidthM: 14, wallHeightM: 21,
+      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 12.8, zoneHeightM: 8.8,
+      quad: [[0.304, 0.059], [0.608, 0.163], [0.608, 0.449], [0.304, 0.391]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
     {
-      ownerId: owner.id, name: "큰길 교차로 석조 건물", address: "서울 마포구 홍익로 일대", district: "홍대입구역",
-      lat: 37.5559, lng: 126.9226, photo: "/walls/limestone.jpg", floors: 8, wallWidthM: 16, wallHeightM: 30,
-      facing: "교차로 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 12.5, zoneHeightM: 13,
-      quad: [[0.365, 0.104], [0.651, 0.137], [0.651, 0.573], [0.365, 0.5625]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
+      ownerId: owner.id, name: "홍대입구역 교차로 건물", address: "서울 마포구 홍익로 일대", district: "홍대입구역",
+      lat: 37.5559, lng: 126.9226, photo: "/walls/hongdae-cross.jpg", floors: 10, wallWidthM: 15.5, wallHeightM: 30,
+      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 14, zoneHeightM: 14,
+      quad: [[0.36, 0.059], [0.608, 0.059], [0.608, 0.43], [0.36, 0.43]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
     },
     {
-      ownerId: owner2.id, name: "연남동 흰 벽돌 건물", address: "서울 마포구 동교로 일대", district: "연남동",
-      lat: 37.5625, lng: 126.9258, photo: "/walls/white-brick.jpg", floors: 5, wallWidthM: 20, wallHeightM: 16,
-      facing: "골목 모퉁이 횡단보도에서 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 12.5, zoneHeightM: 8,
-      quad: [[0.286, 0.253], [0.625, 0.155], [0.625, 0.549], [0.286, 0.585]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
+      ownerId: owner2.id, name: "연남동 골목 벽돌 건물", address: "서울 마포구 동교로 일대", district: "연남동",
+      lat: 37.5625, lng: 126.9258, photo: "/walls/yeonnam-brick.jpg", floors: 4, wallWidthM: 9, wallHeightM: 14,
+      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 6, zoneHeightM: 6.1,
+      quad: [[0.577, 0.078], [0.816, 0.137], [0.816, 0.469], [0.577, 0.469]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
     },
     {
       ownerId: owner2.id, name: "합정역 콘크리트 건물", address: "서울 마포구 독막로 일대", district: "합정역",
-      lat: 37.5496, lng: 126.9139, photo: "/walls/concrete.jpg", floors: 6, wallWidthM: 20, wallHeightM: 21,
-      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 5.7, zoneHeightM: 8,
-      quad: [[0.415, 0.082], [0.583, 0.082], [0.583, 0.436], [0.415, 0.436]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      lat: 37.5496, lng: 126.9139, photo: "/walls/hapjeong-concrete.jpg", floors: 6, wallWidthM: 16, wallHeightM: 21,
+      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 7.3, zoneHeightM: 10,
+      quad: [[0.503, 0.052], [0.707, 0.052], [0.707, 0.469], [0.503, 0.469]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
   ];
 

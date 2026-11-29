@@ -1,3 +1,4 @@
+import { Pending } from "@/components/Pending";
 import { registerWall } from "@/app/actions";
 import { ImageInput } from "@/components/ImageInput";
 import { Map } from "@/components/Map";
@@ -10,6 +11,7 @@ export default async function NewWall({ searchParams }: PageProps<"/owner/walls/
   const { error } = await searchParams;
   return (
     <form action={registerWall}>
+      <Pending title="벽을 분석하고 있어요" sub="사진에서 광고 구역을 찾는 중이에요. 30초쯤 걸려요." />
       <PageHead title="벽을 등록해주세요" sub="길에서 벽 전체가 보이게 찍은 사진 한 장이면 돼요." back="/owner" />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
       <div className="grid gap-6 lg:grid-cols-2">

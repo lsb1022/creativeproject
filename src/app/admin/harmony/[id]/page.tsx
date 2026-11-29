@@ -1,3 +1,4 @@
+import { Pending } from "@/components/Pending";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { submitHarmony } from "@/app/actions";
@@ -19,6 +20,7 @@ export default async function HarmonyReviewPage({ params, searchParams }: PagePr
   const ai = b.aiReview;
   return (
     <form action={submitHarmony}>
+      <Pending title="심사 결과를 보내고 있어요" />
       <input type="hidden" name="bookingId" value={b.id} />
       <PageHead title="어울림을 심사해주세요" sub={`${b.campaign.brand}, ${w.name}`} back="/admin/harmony" />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
