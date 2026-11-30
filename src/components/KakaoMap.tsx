@@ -93,5 +93,5 @@ export function KakaoMap({ kakao, center, zoom = 15, points = [], picked, onPick
     }
   }, [picked, kakao]);
 
-  return <div ref={el} className={className} style={{ touchAction: drawing ? "none" : undefined }} />;
+  return <div ref={el} data-kmap className={className} style={{ touchAction: drawing ? "none" : undefined }} />;
 }

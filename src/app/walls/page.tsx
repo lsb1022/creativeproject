@@ -1,39 +1,30 @@
-import { eq } from "drizzle-orm";
-import Image from "next/image";
-import { Map } from "@/components/Map";
-import { Badge, Empty, PageHead } from "@/components/ui";
+import { desc, eq } from "drizzle-orm";
+import { WallFinder } from "@/components/WallFinder";
 import { db } from "@/db";
-import { walls } from "@/db/schema";
+import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { count, exposureFor, isLegal, manwon, quote, TIERS } from "@/lib/domain";
+import { addDays, DISTRICT_CENTER, exposureFor, fmtRange, isLegal, man, manwon, TIERS, wallOffer } from "@/lib/domain";
+import { offer } from "@/lib/offers";
 
+/** E01 벽 탐색. 지도 전체에 등록된 벽을 점으로 보여주고, 누르면 가격과 노출을 본다. */
 export default async function WallsPage() {
-  await requireUser();
-  const list = (await db.query.walls.findMany({ where: eq(walls.status, "LISTED") })).filter(isLegal);
+  const user = await requireUser();
+  const list = (await db.query.walls.findMany({ where: eq(walls.status, "LISTED") })).filter((w) => isLegal(w) && w.adQuad);
+  // 광고주가 올려 둔 광고가 있으면 그 조건으로 값을 보여주고, 누르면 그 광고의 자리 확인으로 간다
+  const c = user.role === "ADVERTISER" ? await db.query.campaigns.findFirst({ where: eq(campaigns.advertiserId, user.id), orderBy: desc(campaigns.createdAt) }) : undefined;
+  const chips = c
+    ? [`${TIERS[c.sizeTier].label} 벽면 광고`, fmtRange(c.startDate, addDays(c.startDate, c.weeks * 7 - 1)), `예산 ${manwon(c.budget)} 이내`]
+    : ["벽면 광고", "4주 기준"];
   return (
-    <div>
-      <PageHead title="벽 탐색" sub="허가 조건을 채운 벽만 보여요." />
-      {list.length === 0 ? (
-        <Empty title="등록된 벽이 아직 없어요">허가 조건을 채운 벽이 등록되면 여기에 보여요.</Empty>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_520px]">
-          <ul className="space-y-3">
-            {list.map((w) => (
-              <li key={w.id} className="flex gap-5 rounded-card bg-white p-4 max-sm:gap-3 max-sm:p-3">
-                <div className="relative h-28 w-44 shrink-0 max-sm:h-20 max-sm:w-24 overflow-hidden rounded-ctl"><Image src={w.photoUrl} alt="" fill sizes="176px" className="object-cover" unoptimized={w.photoUrl.startsWith("/api/")} /></div>
-                <div className="min-w-0 flex-1 py-1">
-                  <div className="flex items-center gap-2"><h2 className="truncate text-lg font-bold">{w.name}</h2><Badge tone="blue">{w.district}</Badge></div>
-                  <p className="mt-1 text-sm text-sub">{w.facing}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-body max-sm:mt-2">
-                    하루 보행량 <b>{count(w.dailyFootfall)}명</b>, 4주 노출 <b>{count(exposureFor(w.dailyFootfall, 28))}회</b>, {TIERS.M.label} 4주 <b>{manwon(quote("M", 4, w.dailyFootfall).total)}</b>
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <Map className="sticky top-28 h-[560px] max-lg:static max-lg:order-first max-lg:h-[320px]" points={list.map((w) => ({ id: w.id, lat: w.lat, lng: w.lng, label: w.name }))} />
-        </div>
-      )}
-    </div>
+    <WallFinder
+      mode="explore"
+      center={DISTRICT_CENTER.홍대입구역}
+      chips={chips}
+      walls={list.map((w) => {
+        const o = c ? offer(c, w) : null;
+        const base = wallOffer(w);
+        return { id: w.id, name: w.name, photo: w.photoUrl, lat: w.lat, lng: w.lng, exposure: man(o?.exposure ?? exposureFor(w.dailyFootfall, 28)), total: o?.total ?? base.total, footfall: w.dailyFootfall, href: c ? `/ad/campaigns/${c.id}/walls/${w.id}` : user.role === "ADVERTISER" ? "/ad/new" : "/", district: w.district };
+      })}
+    />
   );
 }

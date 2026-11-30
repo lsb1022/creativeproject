@@ -24,13 +24,17 @@ export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[i
       <div className="flex gap-6 max-lg:flex-col">
         <Placement photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad!} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
         <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4 max-lg:h-auto max-lg:w-full">
-          <h2 className="text-[22px] font-bold">{w.facing}</h2>
+          <div>
+            <p className="text-[14px] font-medium text-sub">{w.floors}층 건물, {w.district}</p>
+            <h2 className="mt-0.5 text-[22px] font-bold">{w.facing}</h2>
+          </div>
           <div className="flex gap-3">
             <Stat tall label={`${c.weeks}주 노출`} value={`${man(o.exposure)} 회`} />
             <Stat tall label="어울림" value={`${o.estHarmony}점`} />
             <Stat tall label="총비용" value={manwon(o.total)} />
           </div>
           <WallLocation id={w.id} lat={w.lat} lng={w.lng} label={w.name} className="h-60" />
+          {o.overBudget && <p className="rounded-xl bg-danger-weak px-4 py-3 text-[15px] font-bold text-danger">예산보다 {manwon(o.total - c.budget)} 높아요</p>}
           {o.size.shrunk && <p className="text-[14px] text-[#c96a00]">벽 구역과 허가 기준에 맞춰 크기를 줄였고, 값도 {manwon(o.discount)} 내렸어요.</p>}
           <div className="mt-auto flex flex-col gap-4">
             {taken ? <Notice tone="orange">그 기간에는 이미 다른 광고가 잡혀 있어요.</Notice> : <Button block>이 벽으로 신청</Button>}

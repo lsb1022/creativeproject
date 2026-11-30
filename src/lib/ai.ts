@@ -106,6 +106,39 @@ note 에는 어느 벽을 골랐고 무엇을 기준으로 크기를 쟀는지, 
     return null;
   }
   r.corners = corners as number[][];
+  // 2차: 잡은 구역을 사진에 그려서 다시 보여주고, 어긋난 모서리를 고치게 한다
+  try {
+    const meta = await sharp(photo).rotate().metadata();
+    const W = meta.width ?? 0, H = meta.height ?? 0;
+    if (W && H) {
+      const pts = r.corners.map((p) => `${clamp01(p[0]) * W},${clamp01(p[1]) * H}`).join(" ");
+      const svg = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><polygon points="${pts}" fill="rgba(255,0,0,0.12)" stroke="#ff2d2d" stroke-width="${Math.max(3, W / 300)}"/>${r.corners.map((p, i) => `<circle cx="${clamp01(p[0]) * W}" cy="${clamp01(p[1]) * H}" r="${W / 90}" fill="#ff2d2d"/><text x="${clamp01(p[0]) * W}" y="${clamp01(p[1]) * H + W / 220}" font-size="${W / 70}" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="bold">${i + 1}</text>`).join("")}</svg>`;
+      const marked = await sharp(photo).rotate().composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 85 }).toBuffer();
+      const fix = await ask<{ corners: number[][]; ok: boolean }>(
+        [marked],
+        `건물 사진에 광고 구역 후보를 빨간 사각형으로 그렸다. 모서리 번호는 1 왼쪽 위, 2 오른쪽 위, 3 오른쪽 아래, 4 왼쪽 아래다.
+이 사각형을 점검하고 고쳐라.
+- 사각형이 창문, 출입구, 배관, 간판, 다른 건물, 하늘에 걸치면 그만큼 안으로 줄인다.
+- 빈 벽이 사각형 바깥으로 더 남아 있으면 벽 가장자리 가까이까지 넓힌다 (가장자리에서 조금 띄운다).
+- 위아래 변은 그 벽의 줄눈, 처마, 창 줄과 같은 기울기여야 한다. 좌우 변은 벽의 수직선을 따른다.
+- 이미 잘 맞으면 그대로 돌려준다.
+corners 는 고친 네 모서리 [x, y] 이고, 사진 폭과 높이에 대한 비율(0~1)이다. 순서는 1, 2, 3, 4 그대로다.`,
+        "record_fix",
+        { type: "object", properties: { corners: { type: "array", items: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 }, minItems: 4, maxItems: 4 }, ok: { type: "boolean" } }, required: ["corners", "ok"] },
+      );
+      const c2 = fix?.corners;
+      const area = (q: number[][]) => Math.abs(q.reduce((a, p, i) => a + p[0] * q[(i + 1) % 4][1] - q[(i + 1) % 4][0] * p[1], 0)) / 2;
+      // 터무니없이 작아지거나 뒤집힌 답은 버린다
+      if (Array.isArray(c2) && c2.length === 4 && c2.every((p) => Array.isArray(p) && p.length >= 2 && p.every((v) => typeof v === "number")) && area(c2) > area(r.corners) * 0.4 && c2[0][0] < c2[1][0] && c2[0][1] < c2[3][1]) {
+        const k = Math.sqrt(area(c2) / area(r.corners));
+        r.zone_width_m *= k;
+        r.zone_height_m *= k;
+        r.corners = c2;
+      }
+    }
+  } catch (e) {
+    console.error("[ai] refine", (e as Error).message);
+  }
   const round = (v: number) => Math.round(Number(v) * 10) / 10;
   // 벽 높이를 구역 높이로 잘못 적는 경우가 있어서, 층수로 본 높이보다 턱없이 낮으면 층수 기준으로 바로잡는다
   const floors = Math.max(1, Math.round(r.floors) || hint.floors || 1);

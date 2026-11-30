@@ -17,7 +17,7 @@ export default async function NewWall({ searchParams }: PageProps<"/owner/walls/
   const { error } = await searchParams;
   return (
     <form action={uploadWall}>
-      <Pending title="사진을 분석하고 있어요" sub="30초쯤 걸려요." steps={["벽 끝 찾기", "광고 구역 찾기", "정면으로 펴기", "가격 계산"]} />
+      <Pending title="사진을 분석하고 있어요" sub="1분쯤 걸려요." steps={["벽 끝 찾기", "광고 구역 찾기", "구역 다시 맞추기", "가격 계산"]} />
       <PageHead title="벽 사진을 올려주세요." sub="길에서 찍은 사진 한 장이면 돼요. 휴대폰에서 열면 바로 찍어서 올릴 수 있어요." back="/owner" right={<Stepper steps={OWNER_STEPS} current={0} />} />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
       <div className="flex gap-6 max-lg:flex-col">

@@ -15,12 +15,21 @@ export function Placement({ photoUrl, photoW, photoH, quad, zoneWidthM, zoneHeig
   const [front, setFront] = useState(false);
   const [pos, setPos] = useState<[number, number]>([0.5, 0.5]);
   const canFront = Boolean(zoneWidthM && zoneHeightM);
+  // 가운데(추천 자리)에서 얼마나, 어느 쪽으로 옮겼는지
+  const moved = Math.abs(pos[0] - 0.5) > 0.08 || Math.abs(pos[1] - 0.5) > 0.08;
+  const where = [pos[0] < 0.42 ? "왼쪽" : pos[0] > 0.58 ? "오른쪽" : "", pos[1] < 0.42 ? "위" : pos[1] > 0.58 ? "아래" : ""].filter(Boolean).join(" ") || "가운데";
   const overlay = (
     <>
       <div className="absolute left-4 top-4 flex gap-1 rounded-[14px] bg-white p-[5px] shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
         <button type="button" onClick={() => setFront(false)} className={tab(!front)}>사진</button>
         {canFront && <button type="button" onClick={() => setFront(true)} className={tab(front)}>정면</button>}
       </div>
+      {moved && (
+        <div className="absolute right-4 top-4 flex h-[54px] items-center gap-3 rounded-[14px] bg-white pl-4 pr-2 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
+          <span className="text-[15px] font-bold">{where}로 옮긴 자리</span>
+          <button type="button" onClick={() => setPos([0.5, 0.5])} className="h-10 rounded-[10px] bg-brand-weak px-3 text-[14px] font-bold text-brand-strong">추천 자리로 되돌리기</button>
+        </div>
+      )}
       <span className="pointer-events-none absolute bottom-[26px] left-1/2 flex h-[38px] w-[260px] -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold shadow-[0_2px_10px_rgba(0,0,0,0.12)]"><IconHand size={18} />끌어서 자리 옮기기</span>
       <input type="hidden" name="posU" value={pos[0].toFixed(3)} />
       <input type="hidden" name="posV" value={pos[1].toFixed(3)} />

@@ -91,7 +91,7 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
         <div className="flex h-[68px] items-center gap-3 rounded-2xl bg-white px-6 max-sm:px-4">
           <span className="grid size-10 place-items-center rounded-full bg-fill text-brand-strong max-sm:hidden"><IconPin size={20} /></span>
           <span className="flex-1 text-[17px] font-bold text-brand-strong max-sm:text-[15px]">지도에서 직접 찾아볼래요</span>
-          <LinkButton href="/walls" size="sm" className="!gap-1.5">지도 열기<IconArrowRight size={16} strokeWidth={2.4} /></LinkButton>
+          <LinkButton href={`/ad/campaigns/${c.id}/map`} size="sm" className="!gap-1.5">지도 열기<IconArrowRight size={16} strokeWidth={2.4} /></LinkButton>
         </div>
       </div>
     </div>

@@ -136,11 +136,18 @@ async function main() {
   await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b3.id));
   await db.insert(s.payouts).values({ bookingId: b3.id, ownerId: owner.id, amount: b3.spaceFee, status: "SCHEDULED", dueDate: addDays(b3.endDate, 7) });
 
+  // 끝난 광고: 6주 전에 시작해 2주 전에 끝났고, 철거와 정산까지 마쳤다
+  const b4 = await book(sale, walls[2], "ENDED", { startDate: addDays(new Date(new Date().toDateString()), -42), harmonyScore: 84, renderUrl: "/renders/yeonnam-brick__haeum-sale.jpg" });
+  await db.insert(s.harmonyReviews).values({ bookingId: b4.id, reviewer: admin.name, color: 4, scale: 4, alignment: 4, density: 5, context: 4, total: 84, required: true });
+  await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b4.id));
+  const wall2Owner = walls[2].ownerId;
+  await db.insert(s.payouts).values({ bookingId: b4.id, ownerId: wall2Owner, amount: b4.spaceFee, status: "PAID", dueDate: addDays(b4.endDate, 7) });
+
   await db.insert(s.notifications).values([
     { userId: owner.id, text: "HAEUM 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
     { userId: advertiser.id, text: "큰길 교차로 석조 건물 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
   ]);
-  console.log("seeded: users 4, walls 5, campaigns 2, bookings 3");
+  console.log("seeded: users 4, walls 5, campaigns 2, bookings 4");
 }
 
 main().then(() => process.exit(0));
