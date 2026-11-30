@@ -53,7 +53,7 @@ export default async function WallDetail({ params, searchParams }: PageProps<"/a
           <div className="relative h-60 overflow-hidden rounded-2xl">
             <Map className="h-60" points={[{ id: w.id, lat: w.lat, lng: w.lng, label: w.name }]} zoom={16} />
           </div>
-          {o.size.shrunk && <p className="text-[14px] text-[#c96a00]">벽 구역과 허가 기준에 맞춰 광고 크기를 줄였어요.</p>}
+          {o.size.shrunk && <p className="text-[14px] text-[#c96a00]">벽 구역과 허가 기준에 맞춰 크기를 줄였고, 값도 {manwon(o.discount)} 내렸어요.</p>}
           <div className="mt-auto flex flex-col gap-4">
             {taken ? <Notice tone="orange">그 기간에는 이미 다른 광고가 잡혀 있어요.</Notice> : <Button block>이 벽으로 신청</Button>}
             <LinkButton href={`/ad/campaigns/${c.id}/walls`} kind="ghost" block>다른 벽 보기</LinkButton>

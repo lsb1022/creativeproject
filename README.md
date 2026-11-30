@@ -60,6 +60,11 @@ src/
 scripts/seed.ts        예시 데이터
 ```
 
+## 걸린 모습 사진 (Gemini API)
+
+`GEMINI_API_KEY` 를 넣으면, 신청할 때 벽 사진과 광고 파일로 "광고판이 실제로 걸린 사진"을 만들어 신청 화면과 건물주 요청 화면에 보여준다 (`src/lib/render-ai.ts`).
+키가 없거나 실패하면 화면에서 광고를 겹쳐 그린다. 모델은 `GEMINI_IMAGE_MODEL` 로 바꿀 수 있다.
+
 ## 자동 분석 (Claude API)
 
 `.env` 의 `ANTHROPIC_API_KEY` 에 키를 넣으면 켜진다. 모델은 `ANTHROPIC_MODEL` 로 바꿀 수 있다 (`src/lib/ai.ts`).

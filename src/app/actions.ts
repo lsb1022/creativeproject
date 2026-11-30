@@ -15,6 +15,7 @@ import { paymentProvider } from "@/lib/payment";
 import { analyzeWall, composeOnWall, loadImage, reviseToWall, scoreHarmony, type AiReview } from "@/lib/ai";
 import { adCorners } from "@/lib/geometry";
 import { saveBuffer, saveImage } from "@/lib/storage";
+import { renderOnWall } from "@/lib/render-ai";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k) ?? 0);
@@ -155,7 +156,7 @@ export async function createBooking(f: FormData) {
   if ((await busyWallIds(campaign.startDate, end)).has(wall.id)) fail(back, "그 기간에는 이미 다른 광고가 잡혀 있어요.");
 
   const size = adSize(campaign.sizeTier, campaign.fileW, campaign.fileH, wall);
-  const q = quote(campaign.sizeTier, campaign.weeks, wall.dailyFootfall);
+  const q = quote(campaign.sizeTier, campaign.weeks, wall.dailyFootfall, size.shrunk ? size.areaM2 : undefined);
   const method = str(f, "method") || "카드";
   const paid = await paymentProvider.charge({ amount: q.total, method, orderName: `${wall.name} ${TIERS[campaign.sizeTier].label} 벽면 광고` });
   if (!paid.ok) return fail(back, "결제가 되지 않았어요. 다른 수단으로 다시 해주세요.");
@@ -171,7 +172,9 @@ export async function createBooking(f: FormData) {
     })
     .returning();
   await db.insert(payments).values({ bookingId: b.id, amount: q.total, method, status: "PAID", provider: paid.provider, providerRef: paid.ref });
-  await db.update(bookings).set({ aiReview: await draftReview(b, wall, true) }).where(eq(bookings.id, b.id));
+  // 어울림 초안 채점과 "걸린 모습" 사진 만들기를 같이 돌린다
+  const [aiReview, renderUrl] = await Promise.all([draftReview(b, wall, true), renderOnWall(wall, b)]);
+  await db.update(bookings).set({ aiReview, renderUrl }).where(eq(bookings.id, b.id));
   await notifyAdmins(`${campaign.brand} 광고가 ${wall.name}에 신청됐어요. 어울림 심사가 필요해요.`, `/admin/harmony/${b.id}`);
   redirect(`/ad/bookings/${b.id}?done=1`);
 }
@@ -199,14 +202,16 @@ export async function respondRevision(f: FormData) {
     const last = await db.query.harmonyReviews.findFirst({ where: eq(harmonyReviews.bookingId, b.id), orderBy: desc(harmonyReviews.createdAt) });
     if (!last?.revisedFileUrl) fail(href, "받은 수정 시안이 없어요. 파일을 다시 올려주세요.");
     // 운영자가 고친 시안은 채점 기준에 맞춰 만든 것이라 바로 건물주 확인으로 넘긴다
-    await db.update(bookings).set({ fileUrl: last!.revisedFileUrl!, status: "OWNER_REVIEW", harmonyScore: Math.max(HARMONY_PASS, last!.total), ownerDeadline: addDays(new Date(), 3) }).where(eq(bookings.id, b.id));
+    const renderUrl = await renderOnWall(b.wall, { ...b, fileUrl: last!.revisedFileUrl! });
+    await db.update(bookings).set({ fileUrl: last!.revisedFileUrl!, renderUrl, status: "OWNER_REVIEW", harmonyScore: Math.max(HARMONY_PASS, last!.total), ownerDeadline: addDays(new Date(), 3) }).where(eq(bookings.id, b.id));
     await notify(b.wall.ownerId, `${b.campaign.brand} 광고 요청이 도착했어요.`, `/owner/requests/${b.id}`);
   } else {
     const file = f.get("file");
     try {
       if (!hasFile(file)) throw new Error("새 파일을 올려주세요.");
       const img = await saveImage(file);
-      await db.update(bookings).set({ fileUrl: img.url, status: "HARMONY_REVIEW", aiReview: await draftReview({ ...b, fileUrl: img.url }, b.wall, true) }).where(eq(bookings.id, b.id));
+      const [aiReview, renderUrl] = await Promise.all([draftReview({ ...b, fileUrl: img.url }, b.wall, true), renderOnWall(b.wall, { ...b, fileUrl: img.url })]);
+      await db.update(bookings).set({ fileUrl: img.url, renderUrl, status: "HARMONY_REVIEW", aiReview }).where(eq(bookings.id, b.id));
     } catch (e) {
       return fail(href, (e as Error).message);
     }

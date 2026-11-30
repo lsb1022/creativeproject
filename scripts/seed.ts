@@ -111,7 +111,7 @@ async function main() {
 
   async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number; renderUrl?: string } = {}) {
     const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
-    const q = quote(c.sizeTier, c.weeks, w.dailyFootfall);
+    const q = quote(c.sizeTier, c.weeks, w.dailyFootfall, size.shrunk ? size.areaM2 : undefined);
     const startDate = opts.startDate ?? c.startDate;
     const [b] = await db
       .insert(s.bookings)

@@ -41,8 +41,26 @@ export function priceFactor(dailyFootfall: number) {
   return Math.round(Math.min(1.3, Math.max(0.8, raw)) * 20) / 20;
 }
 
-export function quote(tier: SizeTier, weeks: number, dailyFootfall: number) {
-  const total = Math.round((TIERS[tier].price4w * (weeks / 4) * priceFactor(dailyFootfall)) / 10_000) * 10_000;
+/**
+ * 면적에 맞춘 4주 기준 금액. 소형, 중형, 대형 세 점을 직선으로 잇는다.
+ * 벽이 작아 광고가 줄어들면 줄어든 면적만큼 값을 내리기 위해 쓴다.
+ */
+export function priceForArea(areaM2: number) {
+  const pts = (Object.values(TIERS) as { areaM2: number; price4w: number }[]).sort((a, b) => a.areaM2 - b.areaM2);
+  if (areaM2 <= pts[0].areaM2) return Math.max(pts[0].price4w * 0.5, (pts[0].price4w * areaM2) / pts[0].areaM2);
+  for (let i = 1; i < pts.length; i++) {
+    if (areaM2 <= pts[i].areaM2) {
+      const t = (areaM2 - pts[i - 1].areaM2) / (pts[i].areaM2 - pts[i - 1].areaM2);
+      return pts[i - 1].price4w + t * (pts[i].price4w - pts[i - 1].price4w);
+    }
+  }
+  return pts[pts.length - 1].price4w;
+}
+
+/** areaM2 를 주면 (광고가 줄어든 경우) 상품 정가 대신 그 면적에 맞춘 값으로 계산한다. */
+export function quote(tier: SizeTier, weeks: number, dailyFootfall: number, areaM2?: number) {
+  const base = areaM2 && areaM2 < TIERS[tier].areaM2 ? Math.min(TIERS[tier].price4w, priceForArea(areaM2)) : TIERS[tier].price4w;
+  const total = Math.round((base * (weeks / 4) * priceFactor(dailyFootfall)) / 10_000) * 10_000;
   const spaceFee = Math.round(total * SPLIT.space);
   const productionFee = Math.round(total * SPLIT.production);
   const permitFee = Math.round(total * SPLIT.permit);
@@ -60,7 +78,7 @@ export function adSize(tier: SizeTier, fileW: number, fileH: number, wall: Pick<
   const k = Math.min(1, maxW / w, maxH / h, Math.sqrt(LEGAL.maxAreaM2 / (w * h)));
   w *= k;
   h *= k;
-  return { widthM: Math.round(w * 10) / 10, heightM: Math.round(h * 10) / 10, shrunk: k < 0.999 };
+  return { widthM: Math.round(w * 10) / 10, heightM: Math.round(h * 10) / 10, areaM2: Math.round(w * h * 10) / 10, shrunk: k < 0.999 };
 }
 
 function hexToLab(hex: string) {
