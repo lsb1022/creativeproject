@@ -36,7 +36,7 @@ export function ConditionFields(p: Props) {
         <input type="hidden" name="areaLat" value={area?.lat ?? ""} />
         <input type="hidden" name="areaLng" value={area?.lng ?? ""} />
         <input type="hidden" name="areaRadiusM" value={area?.radiusM ?? ""} />
-        {mapOpen && <AreaMap initial={area} center={p.centers[district] ?? [37.5572, 126.9245]} points={p.points} nameFor={(lat, lng) => nearest(p.centers, lat, lng)} onClose={() => setMapOpen(false)} onApply={(a, name) => { setArea(a); setDistrict(name); setMapOpen(false); }} />}
+        {mapOpen && <AreaMap initial={area} center={p.centers[district] ?? [37.5572, 126.9245]} points={[]} nameFor={(lat, lng) => nearest(p.centers, lat, lng)} onClose={() => setMapOpen(false)} onApply={(a, name) => { setArea(a); setDistrict(name); setMapOpen(false); }} />}
       </section>
       <section>
         <h2 className="mb-2.5 text-[20px] font-bold">기간</h2>

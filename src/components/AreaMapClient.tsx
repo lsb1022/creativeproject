@@ -35,7 +35,6 @@ export default function AreaMapClient({ initial, center, points, nameFor, onAppl
   useEffect(() => { loadKakao().then(setKakao); }, []);
   const done = area && !drawing;
   const name = area ? nameFor(area.lat, area.lng) : "";
-  const inside = area ? points.filter((p) => L_distance([area.lat, area.lng], [p.lat, p.lng]) <= area.radiusM).length : 0;
   return (
     <div className="absolute inset-0 z-20 overflow-hidden rounded-3xl bg-fill">
       {kakao === undefined ? null : kakao ? (
@@ -57,7 +56,7 @@ export default function AreaMapClient({ initial, center, points, nameFor, onAppl
         <div className="pointer-events-none absolute left-5 top-5 z-[500] rounded-2xl bg-white px-5 py-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.14)]">
           <p className="flex items-center gap-1.5 text-[13px] font-bold text-brand-strong"><IconSpark size={14} />그린 범위</p>
           <p className="mt-0.5 text-[18px] font-bold">{name} 주변</p>
-          <p className="text-[14px] text-body">가운데에서 반경 약 {Math.round(area.radiusM / 10) * 10}m, 등록된 벽 {inside}곳</p>
+          <p className="text-[14px] text-body">그린 범위의 가운데에서 반경 약 {Math.round(area.radiusM / 10) * 10}m</p>
         </div>
       ) : (
         <div className="pointer-events-none absolute left-1/2 top-5 z-[500] flex h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[15px] font-bold shadow-[0_4px_16px_rgba(0,0,0,0.14)]"><IconHand size={18} />지도를 끌어서 범위를 그려요</div>
@@ -74,10 +73,4 @@ export default function AreaMapClient({ initial, center, points, nameFor, onAppl
       </div>
     </div>
   );
-}
-
-function L_distance(a: [number, number], b: [number, number]) {
-  const rad = Math.PI / 180, dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2;
-  return 6_371_000 * 2 * Math.asin(Math.sqrt(h));
 }
