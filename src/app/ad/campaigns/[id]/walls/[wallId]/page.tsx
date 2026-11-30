@@ -1,7 +1,7 @@
+import { WallLocation } from "@/components/WallLocation";
 import { Placement } from "@/components/Placement";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { Map } from "@/components/Map";
 import { Button, Card, LinkButton, Notice, PageHead, Stat, Stepper } from "@/components/ui";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
@@ -30,9 +30,7 @@ export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[i
             <Stat tall label="어울림" value={`${o.estHarmony}점`} />
             <Stat tall label="총비용" value={manwon(o.total)} />
           </div>
-          <div className="relative h-60 overflow-hidden rounded-2xl">
-            <Map className="h-60" points={[{ id: w.id, lat: w.lat, lng: w.lng, label: w.name }]} zoom={16} />
-          </div>
+          <WallLocation id={w.id} lat={w.lat} lng={w.lng} label={w.name} className="h-60" />
           {o.size.shrunk && <p className="text-[14px] text-[#c96a00]">벽 구역과 허가 기준에 맞춰 크기를 줄였고, 값도 {manwon(o.discount)} 내렸어요.</p>}
           <div className="mt-auto flex flex-col gap-4">
             {taken ? <Notice tone="orange">그 기간에는 이미 다른 광고가 잡혀 있어요.</Notice> : <Button block>이 벽으로 신청</Button>}
