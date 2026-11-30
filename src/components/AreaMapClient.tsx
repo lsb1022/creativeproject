@@ -3,7 +3,9 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { loadKakao } from "@/lib/kakao";
 import { IconHand, IconSpark } from "./icons";
+import { KakaoMap } from "./KakaoMap";
 
 export type Area = { lat: number; lng: number; radiusM: number };
 type Point = { id: string; lat: number; lng: number; label: string };
@@ -28,22 +30,29 @@ function Draw({ active, onDraw, onDone }: { active: boolean; onDraw: (a: Area) =
 export default function AreaMapClient({ initial, center, points, nameFor, onApply, onClose }: { initial: Area | null; center: [number, number]; points: Point[]; nameFor: (lat: number, lng: number) => string; onApply: (a: Area, name: string) => void; onClose: () => void }) {
   const [area, setArea] = useState<Area | null>(initial);
   const [drawing, setDrawing] = useState(!initial);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [kakao, setKakao] = useState<any | null | undefined>(undefined);
+  useEffect(() => { loadKakao().then(setKakao); }, []);
   const done = area && !drawing;
   const name = area ? nameFor(area.lat, area.lng) : "";
   const inside = area ? points.filter((p) => L_distance([area.lat, area.lng], [p.lat, p.lng]) <= area.radiusM).length : 0;
   return (
     <div className="absolute inset-0 z-20 overflow-hidden rounded-3xl bg-fill">
-      <MapContainer center={initial ? [initial.lat, initial.lng] : center} zoom={15} scrollWheelZoom className="size-full" zoomControl={false}>
-        <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {points.map((p) => (
-          <CircleMarker key={p.id} center={[p.lat, p.lng]} radius={7} pathOptions={{ color: "#fff", weight: 2, fillColor: "#191f28", fillOpacity: 1 }}>
-            <Tooltip direction="top" offset={[0, -6]}>{p.label}</Tooltip>
-          </CircleMarker>
-        ))}
-        {area && <Circle center={[area.lat, area.lng]} radius={area.radiusM} pathOptions={{ color: "#3182f6", weight: 2.5, dashArray: "8 7", fillColor: "#3182f6", fillOpacity: 0.14 }} />}
-        {area && <CircleMarker center={[area.lat, area.lng]} radius={7} pathOptions={{ color: "#fff", weight: 3, fillColor: "#3182f6", fillOpacity: 1 }} />}
-        <Draw active={drawing} onDraw={setArea} onDone={() => setDrawing(false)} />
-      </MapContainer>
+      {kakao === undefined ? null : kakao ? (
+        <KakaoMap kakao={kakao} center={initial ? [initial.lat, initial.lng] : center} zoom={15} points={points} area={area} drawing={drawing} onDraw={setArea} onDrawEnd={() => setDrawing(false)} className="size-full" />
+      ) : (
+        <MapContainer center={initial ? [initial.lat, initial.lng] : center} zoom={15} scrollWheelZoom className="size-full" zoomControl={false}>
+          <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          {points.map((p) => (
+            <CircleMarker key={p.id} center={[p.lat, p.lng]} radius={7} pathOptions={{ color: "#fff", weight: 2, fillColor: "#191f28", fillOpacity: 1 }}>
+              <Tooltip direction="top" offset={[0, -6]}>{p.label}</Tooltip>
+            </CircleMarker>
+          ))}
+          {area && <Circle center={[area.lat, area.lng]} radius={area.radiusM} pathOptions={{ color: "#3182f6", weight: 2.5, dashArray: "8 7", fillColor: "#3182f6", fillOpacity: 0.14 }} />}
+          {area && <CircleMarker center={[area.lat, area.lng]} radius={7} pathOptions={{ color: "#fff", weight: 3, fillColor: "#3182f6", fillOpacity: 1 }} />}
+          <Draw active={drawing} onDraw={setArea} onDone={() => setDrawing(false)} />
+        </MapContainer>
+      )}
       {done ? (
         <div className="pointer-events-none absolute left-5 top-5 z-[500] rounded-2xl bg-white px-5 py-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.14)]">
           <p className="flex items-center gap-1.5 text-[13px] font-bold text-brand-strong"><IconSpark size={14} />그린 범위</p>
