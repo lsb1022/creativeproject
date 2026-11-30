@@ -21,8 +21,8 @@ export default async function WallsPage({ searchParams }: PageProps<"/walls">) {
   const rows = list.map((w) => {
     const o = cc ? offer(cc, w) : null;
     const total = o?.total ?? quote(size, weeks, w.dailyFootfall, undefined, w.priceAdj).total;
-    return { id: w.id, name: w.name, photo: w.photoUrl, lat: w.lat, lng: w.lng, exposure: man(exposureFor(w.dailyFootfall, weeks * 7)), total, footfall: w.dailyFootfall, href: c ? `/ad/campaigns/${c.id}/walls/${w.id}` : user.role === "ADVERTISER" ? "/ad" : "/", district: w.district };
-  }).filter((r) => !budget || r.total <= budget);
+    return { id: w.id, name: w.name, photo: w.photoUrl, lat: w.lat, lng: w.lng, exposure: man(exposureFor(w.dailyFootfall, weeks * 7)), total, footfall: w.dailyFootfall, href: c ? `/ad/campaigns/${c.id}/walls/${w.id}` : user.role === "ADVERTISER" ? "/ad" : "/", district: w.district, over: Boolean(budget) && total > budget };
+  });
   const chips = [`${TIERS[size].label} 벽면 광고`, c && weeks === c.weeks ? fmtRange(c.startDate, addDays(c.startDate, weeks * 7 - 1)) : `${weeks}주`, budget ? `예산 ${manwon(budget)} 이내` : "예산 상관없음"];
   return <WallFinder mode="explore" center={DISTRICT_CENTER.홍대입구역} chips={chips} filter={{ size, weeks, budget }} walls={rows} />;
 }

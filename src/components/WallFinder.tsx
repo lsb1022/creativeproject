@@ -9,7 +9,7 @@ import { kakaoLevel, loadKakao } from "@/lib/kakao";
 import { IconArrowRight, IconCheck, IconHand, IconSpark, IconUser } from "./icons";
 import { Popover } from "./Popover";
 
-export type FinderWall = { id: string; name: string; photo: string; lat: number; lng: number; exposure: string; total: number; footfall: number; href: string; district: string };
+export type FinderWall = { id: string; name: string; photo: string; lat: number; lng: number; exposure: string; total: number; footfall: number; href: string; district: string; over?: boolean };
 type Area = { lat: number; lng: number; radiusM: number };
 
 const man = (n: number) => `${Math.round(n / 10_000).toLocaleString("ko-KR")}만`;
@@ -141,7 +141,7 @@ function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected,
   return <><div ref={el} className={className} style={{ touchAction: drawing ? "none" : undefined }} />{cardBox && card && createPortal(card, cardBox)}</>;
 }
 
-const SORTS = [["people", "사람 많은 순"], ["cheap", "싼 순"]] as const;
+const SORTS = [["people", "사람 많은 순"], ["cheap", "금액 낮은 순"]] as const;
 type Sort = (typeof SORTS)[number][0];
 /** 정렬 고르기 */
 function SortMenu({ value, onChange }: { value: Sort; onChange: (v: Sort) => void }) {
@@ -149,7 +149,7 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (v: Sort) => voi
     <Popover
       triggerClass="flex h-9 items-center gap-1 rounded-[10px] pl-3 pr-2 text-[14px] font-medium text-body hover:bg-fill"
       trigger={<>{SORTS.find((x) => x[0] === value)![1]}<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></>}
-      panelClass="right-0 top-10 w-44 p-1.5"
+      panelClass="right-0 top-10 w-48 p-1.5"
     >
       {SORTS.map(([k, l]) => (
         <button type="button" key={k} data-close onClick={() => onChange(k)} className={`flex h-11 w-full items-center justify-between rounded-[10px] px-3 text-[15px] hover:bg-bg ${value === k ? "font-bold text-brand-strong" : "font-medium text-body"}`}>
@@ -255,9 +255,9 @@ export function WallFinder({ mode, walls, center, chips = [], backHref, filter }
   const withDist = useMemo(() => walls.map((w) => ({ w, d: area ? dist([area.lat, area.lng], [w.lat, w.lng]) : 0 })), [walls, area]);
   const RINGS = [500, 1000, 2000];
   const groups = done ? RINGS.map((r, i) => ({ r, items: withDist.filter((x) => x.d <= r && x.d > (i ? RINGS[i - 1] : -1)).sort((a, b) => a.d - b.d) })).filter((g) => g.items.length) : [];
-  const priced = useMemo(() => new Set(done ? withDist.filter((x) => x.d <= 1000).map((x) => x.w.id) : walls.slice().sort((a, b) => b.footfall - a.footfall).slice(0, 5).map((w) => w.id)), [done, withDist, walls]);
+  const priced = useMemo(() => new Set(mode === "explore" ? walls.filter((w) => !w.over).map((w) => w.id) : done ? withDist.filter((x) => x.d <= 1000).map((x) => x.w.id) : walls.slice().sort((a, b) => b.footfall - a.footfall).slice(0, 5).map((w) => w.id)), [mode, done, withDist, walls]);
   const sel = walls.find((w) => w.id === selected) ?? null;
-  const list = walls.filter((w) => !q || w.name.includes(q) || w.district.includes(q)).sort((a, b) => (byPeople ? b.footfall - a.footfall : a.total - b.total));
+  const list = walls.filter((w) => !w.over).filter((w) => !q || w.name.includes(q) || w.district.includes(q)).sort((a, b) => (byPeople ? b.footfall - a.footfall : a.total - b.total));
   const pickedWalls = walls.filter((w) => picked.includes(w.id));
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
@@ -267,7 +267,7 @@ export function WallFinder({ mode, walls, center, chips = [], backHref, filter }
       <img src={sel.photo} alt="" className="h-[60px] w-[84px] shrink-0 rounded-lg object-cover" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[16px] font-bold text-ink">{sel.name}</p>
-        <p className="truncate text-[13px] text-sub">노출 {sel.exposure} 회&nbsp;&nbsp;&nbsp;총비용 {man(sel.total)}원</p>
+        <p className="truncate text-[13px] text-sub">노출 {sel.exposure} 회&nbsp;&nbsp;&nbsp;{sel.over ? <b className="font-medium text-danger">예산 초과 {man(sel.total)}원</b> : <>총비용 {man(sel.total)}원</>}</p>
       </div>
       <Link href={sel.href} className="grid h-10 shrink-0 place-items-center rounded-[10px] bg-brand px-4 text-[15px] font-bold text-white hover:bg-brand-strong">보기</Link>
       <span className="absolute -bottom-[7px] left-1/2 size-3.5 -translate-x-1/2 rotate-45 rounded-[3px] bg-white" />
@@ -293,7 +293,7 @@ export function WallFinder({ mode, walls, center, chips = [], backHref, filter }
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="동네나 역 이름으로 찾기" aria-label="동네나 역 이름으로 찾기" className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-sub2 focus:outline-none" />
             </label>
             <div className="mb-2 mt-3 flex items-center justify-between">
-              <p className="text-[17px] font-bold">이 지역 벽 <span className="text-brand-strong">{list.length}곳</span></p>
+              <p className="text-[17px] font-bold">{filter?.budget ? "예산 안의 벽" : "이 지역 벽"} <span className="text-brand-strong">{list.length}곳</span></p>
               <SortMenu value={sort} onChange={setSort} />
             </div>
             <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-2">

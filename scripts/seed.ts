@@ -44,27 +44,39 @@ async function main() {
   const wallSeeds = [
     {
       ownerId: owner.id, name: "홍대입구역 앞 4층 상가", address: "서울 마포구 양화로 일대", district: "홍대입구역",
-      lat: 37.5568, lng: 126.9237, photo: "/walls/hongdae-main.jpg", floors: 4, wallWidthM: 13, wallHeightM: 15,
-      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 9, zoneHeightM: 10.5,
-      quad: [[0.57, 0.22], [0.835, 0.335], [0.835, 0.74], [0.57, 0.72]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      lat: 37.5568, lng: 126.9237, photo: "/walls/hongdae-main.jpg", floors: 4, wallWidthM: 14.8, wallHeightM: 15,
+      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 11.8, zoneHeightM: 7.5,
+      quad: [[0.336, 0.3], [0.531, 0.169], [0.531, 0.678], [0.336, 0.622]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
     {
       ownerId: owner.id, name: "홍대입구역 교차로 건물", address: "서울 마포구 홍익로 일대", district: "홍대입구역",
-      lat: 37.5559, lng: 126.9226, photo: "/walls/hongdae-cross.jpg", floors: 9, wallWidthM: 11, wallHeightM: 30,
-      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 9.5, zoneHeightM: 17,
-      quad: [[0.505, 0.06], [0.675, 0.12], [0.675, 0.58], [0.505, 0.56]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
+      lat: 37.5559, lng: 126.9226, photo: "/walls/hongdae-cross.jpg", floors: 6, wallWidthM: 24, wallHeightM: 20,
+      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 19, zoneHeightM: 10,
+      quad: [[0.294, 0.248], [0.569, 0.068], [0.566, 0.49], [0.288, 0.668]] as [number, number][], categories: "패션, 뷰티,식음료,문화, 전시",
     },
     {
       ownerId: owner2.id, name: "연남동 골목 벽돌 건물", address: "서울 마포구 동교로 일대", district: "연남동",
-      lat: 37.5625, lng: 126.9258, photo: "/walls/yeonnam-brick.jpg", floors: 4, wallWidthM: 9, wallHeightM: 14,
-      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 8, zoneHeightM: 7,
-      quad: [[0.71, 0.02], [0.985, 0.09], [0.985, 0.5], [0.71, 0.49]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
+      lat: 37.5625, lng: 126.9258, photo: "/walls/yeonnam-brick.jpg", floors: 4, wallWidthM: 16.5, wallHeightM: 13,
+      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 13, zoneHeightM: 6.5,
+      quad: [[0.319, 0.234], [0.562, 0.082], [0.562, 0.662], [0.313, 0.682]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
     },
     {
       ownerId: owner2.id, name: "합정역 콘크리트 건물", address: "서울 마포구 독막로 일대", district: "합정역",
-      lat: 37.5496, lng: 126.9139, photo: "/walls/hapjeong-concrete.jpg", floors: 5, wallWidthM: 11, wallHeightM: 19,
-      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 8, zoneHeightM: 14,
-      quad: [[0.53, 0.07], [0.715, 0.17], [0.715, 0.7], [0.53, 0.68]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      lat: 37.5496, lng: 126.9139, photo: "/walls/hapjeong-concrete.jpg", floors: 4, wallWidthM: 17.5, wallHeightM: 13,
+      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 14, zoneHeightM: 6.5,
+      quad: [[0.473, 0.129], [0.73, 0.273], [0.73, 0.701], [0.473, 0.682]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+    },
+    {
+      ownerId: owner2.id, name: "상수동 흰 건물", address: "서울 마포구 와우산로 일대", district: "상수동",
+      lat: 37.5482, lng: 126.9222, photo: "/walls/sangsu-white.jpg", floors: 4, wallWidthM: 14, wallHeightM: 13,
+      facing: "주차장 너머로 옆벽이 통째로 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 11.2, zoneHeightM: 6.5,
+      quad: [[0.285, 0.229], [0.512, 0.096], [0.512, 0.647], [0.285, 0.627]] as [number, number][], categories: "식음료,패션, 뷰티,생활, 리빙",
+    },
+    {
+      ownerId: owner2.id, name: "망원시장 옆 타일 건물", address: "서울 마포구 망원로 일대", district: "합정역",
+      lat: 37.5557, lng: 126.9062, photo: "/walls/mangwon-tile.jpg", floors: 4, wallWidthM: 19.9, wallHeightM: 13,
+      facing: "시장 지붕 위로 옆벽이 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 15.9, zoneHeightM: 5.8,
+      quad: [[0.481, 0.114], [0.688, 0.235], [0.688, 0.633], [0.481, 0.647]] as [number, number][], categories: "식음료,생활, 리빙",
     },
     // 실제 건물. 사진과 주소는 당근부동산 매물, 유동인구는 가장 가까운 서울시 조사 지점 값이다
     {
@@ -123,24 +135,26 @@ async function main() {
     categories: "식음료", dailyFootfall: ZONING.NEIGHBORHOOD.footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "REVIEW",
   });
 
-  const good = await tone("/samples/haeum-winter.jpg");
-  const loud = await tone("/samples/haeum-sale.jpg");
+  // 예시 광고. 브랜드는 모두 지어낸 것이고 시안은 scripts/gen-samples.ts 로 만들었다
   const start = addDays(new Date(new Date().toDateString()), 49);
-  const [winter, sale] = await db
-    .insert(s.campaigns)
-    .values([
-      {
-        advertiserId: advertiser.id, brand: "HAEUM", category: "패션, 뷰티", fileUrl: "/samples/haeum-winter.jpg", fileName: "haeum-winter.jpg",
-        fileW: good.W, fileH: good.H, toneHex: good.hex, sizeTier: "M", locationLine: "홍대입구역 3번 출구, 도보 3분",
-        qrUrl: "https://haeum.kr/map", district: "홍대입구역", startDate: start, weeks: 4, budget: 9_000_000,
-      },
-      {
-        advertiserId: advertiser.id, brand: "HAEUM 세일", category: "패션, 뷰티", fileUrl: "/samples/haeum-sale.jpg", fileName: "haeum-sale.jpg",
-        fileW: loud.W, fileH: loud.H, toneHex: loud.hex, sizeTier: "M", locationLine: "홍대입구역 3번 출구, 도보 3분",
-        qrUrl: "https://haeum.kr/map", district: "합정역", startDate: start, weeks: 4, budget: 9_000_000,
-      },
-    ])
-    .returning();
+  const AD_SEEDS = [
+    ["haeum-winter", "HAEUM", "패션, 뷰티", "홍대입구역", "홍대입구역 3번 출구, 도보 3분", "https://haeum.kr/map"],
+    ["moru-coffee", "MORU", "식음료", "홍대입구역", "", ""],
+    ["pado-sneakers", "PADO", "패션, 뷰티", "합정역", "", ""],
+    ["mare-summer", "MARE", "패션, 뷰티", "연남동", "", ""],
+    ["dalbit-bakery", "달빛제과", "식음료", "상수동", "상수역 1번 출구 앞", ""],
+    ["ganda-quick", "GANDA", "생활, 리빙", "합정역", "", ""],
+  ] as const;
+  const made: s.Campaign[] = [];
+  for (const [key, brand, category, district, locationLine, qrUrl] of AD_SEEDS) {
+    const t = await tone(`/samples/${key}.jpg`);
+    const [c] = await db.insert(s.campaigns).values({
+      advertiserId: advertiser.id, brand, category, fileUrl: `/samples/${key}.jpg`, fileName: `${key}.jpg`, fileW: t.W, fileH: t.H, toneHex: t.hex,
+      sizeTier: "M", locationLine, qrUrl, district, startDate: start, weeks: 4, budget: 9_000_000,
+    }).returning();
+    made.push(c);
+  }
+  const [haeum, moru, pado, mare, dalbit, ganda] = made;
 
   async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number; renderUrl?: string } = {}) {
     const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
@@ -159,26 +173,32 @@ async function main() {
     return b;
   }
 
-  const b1 = await book(winter, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/renders/hongdae-main__haeum-winter.jpg" });
-  await db.insert(s.harmonyReviews).values({ bookingId: b1.id, reviewer: admin.name, color: 5, scale: 4, alignment: 5, density: 5, context: 4, total: 92, required: true });
-  await book(sale, walls[3], "HARMONY_REVIEW", { renderUrl: "/renders/hapjeong-concrete__haeum-sale.jpg" });
-  const b3 = await book(winter, walls[1], "LIVE", { startDate: addDays(new Date(new Date().toDateString()), -10), harmonyScore: 88, renderUrl: "/renders/hongdae-cross__haeum-winter.jpg" });
-  await db.insert(s.harmonyReviews).values({ bookingId: b3.id, reviewer: admin.name, color: 4, scale: 5, alignment: 4, density: 5, context: 4, total: 88, required: true });
-  await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b3.id));
-  await db.insert(s.payouts).values({ bookingId: b3.id, ownerId: owner.id, amount: b3.spaceFee, status: "SCHEDULED", dueDate: addDays(b3.endDate, 7) });
-
+  const today = new Date(new Date().toDateString());
+  const review = async (id: string, n: [number, number, number, number, number], total: number) => { await db.insert(s.harmonyReviews).values({ bookingId: id, reviewer: admin.name, color: n[0], scale: n[1], alignment: n[2], density: n[3], context: n[4], total, required: true }); };
+  const b1 = await book(haeum, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/renders/hongdae-main__haeum-winter.jpg" });
+  await review(b1.id, [5, 4, 5, 5, 4], 92);
+  await book(pado, walls[3], "HARMONY_REVIEW", { renderUrl: "/renders/hapjeong-concrete__pado-sneakers.jpg" });
+  // 광고 중인 것 셋
+  const live: [s.Campaign, number, string, number, number][] = [[moru, 1, "hongdae-cross__moru-coffee", -10, 88], [dalbit, 4, "sangsu-white__dalbit-bakery", -5, 90], [ganda, 5, "mangwon-tile__ganda-quick", -17, 86]];
+  let b3 = b1;
+  for (const [c, wi, r, d, score] of live) {
+    const b = await book(c, walls[wi], "LIVE", { startDate: addDays(today, d), harmonyScore: score, renderUrl: `/renders/${r}.jpg` });
+    await review(b.id, [4, 5, 4, 5, 4], score);
+    await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b.id));
+    await db.insert(s.payouts).values({ bookingId: b.id, ownerId: walls[wi].ownerId, amount: b.spaceFee, status: "SCHEDULED", dueDate: addDays(b.endDate, 7) });
+    if (wi === 1) b3 = b;
+  }
   // 끝난 광고: 6주 전에 시작해 2주 전에 끝났고, 철거와 정산까지 마쳤다
-  const b4 = await book(sale, walls[2], "ENDED", { startDate: addDays(new Date(new Date().toDateString()), -42), harmonyScore: 84, renderUrl: "/renders/yeonnam-brick__haeum-sale.jpg" });
-  await db.insert(s.harmonyReviews).values({ bookingId: b4.id, reviewer: admin.name, color: 4, scale: 4, alignment: 4, density: 5, context: 4, total: 84, required: true });
+  const b4 = await book(mare, walls[2], "ENDED", { startDate: addDays(today, -42), harmonyScore: 84, renderUrl: "/renders/yeonnam-brick__mare-summer.jpg" });
+  await review(b4.id, [4, 4, 4, 5, 4], 84);
   await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b4.id));
-  const wall2Owner = walls[2].ownerId;
-  await db.insert(s.payouts).values({ bookingId: b4.id, ownerId: wall2Owner, amount: b4.spaceFee, status: "PAID", dueDate: addDays(b4.endDate, 7) });
+  await db.insert(s.payouts).values({ bookingId: b4.id, ownerId: walls[2].ownerId, amount: b4.spaceFee, status: "PAID", dueDate: addDays(b4.endDate, 7) });
 
   await db.insert(s.notifications).values([
     { userId: owner.id, text: "HAEUM 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
-    { userId: advertiser.id, text: "큰길 교차로 석조 건물 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
+    { userId: advertiser.id, text: "홍대입구역 교차로 건물에서 MORU 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
   ]);
-  console.log("seeded: users 4, walls 10, campaigns 2, bookings 4");
+  console.log("seeded: users 4, walls 12, campaigns 6, bookings 6");
 }
 
 main().then(() => process.exit(0));

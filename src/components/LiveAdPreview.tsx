@@ -63,8 +63,8 @@ export function LiveAdPreview({ src, initialLine, initialUrl, className }: { src
       {show && (
         <div className="absolute inset-x-0 bottom-0 flex items-center bg-[#1b1d21]/92 text-white" style={{ height: "15%", padding: `0 ${w * 0.045}px`, gap: w * 0.03 }}>
           <div className="min-w-0 flex-1">
-            <p className="truncate opacity-70" style={{ fontSize: w * 0.026, lineHeight: 1.4 }}>매장 오시는 길</p>
-            <p className="truncate font-bold" style={{ fontSize: w * 0.043, lineHeight: 1.25 }}>{line || "가게 위치 문구"}</p>
+            {line && <p className="truncate opacity-70" style={{ fontSize: w * 0.026, lineHeight: 1.4 }}>매장 오시는 길</p>}
+            <p className="truncate font-bold" style={{ fontSize: w * 0.043, lineHeight: 1.25 }}>{line}</p>
           </div>
           {url && <div className="shrink-0" style={{ height: "76%" }}><Qr text={`https://${url}`} /></div>}
         </div>

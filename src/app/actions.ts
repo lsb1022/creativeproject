@@ -139,7 +139,7 @@ export async function updateCampaign(f: FormData) {
   if (customAreaM2) tier = tierForArea(customAreaM2);
   const lat = num(f, "areaLat"), lng = num(f, "areaLng"), radius = num(f, "areaRadiusM");
   const area = lat && lng && radius > 0 ? { areaLat: lat, areaLng: lng, areaRadiusM: Math.round(radius) } : { areaLat: null, areaLng: null, areaRadiusM: null };
-  if (!locationLine || !/^https?:\/\/[^\s.]+\.[^\s]+/.test(qrUrl)) fail(back, "가게 위치 문구와 QR 주소는 꼭 필요해요.");
+  if (qrUrl && !/^https?:\/\/[^\s.]+\.[^\s]+/.test(qrUrl)) fail(back, "QR 주소를 다시 확인해주세요. 예: haeum.kr/map");
   if (!(tier in TIERS) || Number.isNaN(startDate.getTime())) fail(back, "크기와 시작일을 골라주세요.");
   if (startDate < addDays(new Date(), 19)) fail(back, "허가와 제작에 3주가 걸려요. 더 뒤의 날짜를 골라주세요.");
   await db.update(campaigns).set({ locationLine, qrUrl, startDate, sizeTier: tier, customAreaM2, ...area, district: str(f, "district"), weeks: Math.min(12, Math.max(4, Math.round(num(f, "weeks")) || 4)), budget: Math.max(100, num(f, "budget")) * 10_000 }).where(eq(campaigns.id, c.id));
@@ -153,7 +153,6 @@ export async function createBooking(f: FormData) {
   if (!campaign || !wall) redirect("/ad");
   const back = `/ad/campaigns/${campaign.id}/apply/${wall.id}`;
   if (wall.status !== "LISTED" || !isLegal(wall) || !wall.adQuad) fail(back, "지금은 신청할 수 없는 벽이에요.");
-  if (!campaign.locationLine || !campaign.qrUrl) fail(`/ad/campaigns/${campaign.id}`, "가게 위치 문구와 QR 주소를 먼저 넣어주세요.");
   const end = addDays(campaign.startDate, campaign.weeks * 7 - 1);
   if ((await busyWallIds(campaign.startDate, end)).has(wall.id)) fail(back, "그 기간에는 이미 다른 광고가 잡혀 있어요.");
 

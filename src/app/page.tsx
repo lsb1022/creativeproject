@@ -5,8 +5,8 @@ import { enter } from "@/app/actions";
 import { Button } from "@/components/ui";
 
 const SIDES: { title: string; img: string; steps: [ReactNode, string][]; cta: string; role: "ADVERTISER" | "OWNER" }[] = [
-  { title: "광고하기", img: "/samples/landing-ad.jpg", steps: [[<IconImage key="a" size={18} />, "광고 파일 올리기"], [<IconPin key="b" size={18} />, "잘 보이고 잘 어울리는 벽 추천받기"], [<IconCheck key="c" size={18} />, "신청하면 허가와 설치까지"]], cta: "광고주로 시작하기", role: "ADVERTISER" },
-  { title: "벽 빌려주기", img: "/samples/landing-wall.jpg", steps: [[<IconCamera key="a" size={18} />, "휴대폰으로 벽 찍기"], [<IconSpark key="b" size={18} />, "어울리는 광고만 골라서 승인"], [<IconWon key="c" size={18} />, "건물은 돋보이고 수익도 받기"]], cta: "건물주로 시작하기", role: "OWNER" },
+  { title: "광고하기", img: "/samples/landing-ad-2.jpg", steps: [[<IconImage key="a" size={18} />, "광고 파일 올리기"], [<IconPin key="b" size={18} />, "잘 보이고 잘 어울리는 벽 추천받기"], [<IconCheck key="c" size={18} />, "신청하면 허가와 설치까지"]], cta: "광고주로 시작하기", role: "ADVERTISER" },
+  { title: "벽 빌려주기", img: "/samples/landing-wall-2.jpg", steps: [[<IconCamera key="a" size={18} />, "휴대폰으로 벽 찍기"], [<IconSpark key="b" size={18} />, "어울리는 광고만 골라서 승인"], [<IconWon key="c" size={18} />, "건물은 돋보이고 수익도 받기"]], cta: "건물주로 시작하기", role: "OWNER" },
 ];
 
 export default function Home() {

@@ -14,7 +14,11 @@ import { adCorners } from "../src/lib/geometry";
 
 const MODEL = process.env.GEMINI_IMAGE_MODEL ?? "gemini-nano-banana-2.1";
 const PUB = path.join(process.cwd(), "public");
-const ADS = ["haeum-winter", "haeum-sale"];
+// 미리 만들어 둘 조합. 벽 사진 이름 → 광고 파일 이름들
+const PAIRS: Record<string, string[]> = {
+  "hongdae-main": ["haeum-winter"], "hongdae-cross": ["haeum-winter", "moru-coffee"], "yeonnam-brick": ["haeum-winter", "mare-summer"],
+  "hapjeong-concrete": ["haeum-winter", "pado-sneakers"], "sangsu-white": ["haeum-winter", "dalbit-bakery", "soom-earbuds"], "mangwon-tile": ["haeum-winter", "ganda-quick", "onda-pilates"],
+};
 const PROMPT = `The first image is a real street photo on which a flat mockup of an advertisement has been pasted to show exactly where and how large the ad should be. The second image is the ad artwork itself.
 
 Re-create the first image as one natural, unedited-looking photograph in which that advertisement is physically installed on the building wall:
@@ -68,7 +72,7 @@ async function one(w: s.Wall, adKey: string) {
 async function main() {
   const [wf, af] = process.argv.slice(2);
   const walls = (await db.query.walls.findMany({ where: eq(s.walls.status, "LISTED") })).filter((w) => w.photoUrl.startsWith("/walls/") && w.adQuad && (!wf || w.photoUrl.includes(wf)));
-  const jobs = walls.flatMap((w) => ADS.filter((a) => !af || a.includes(af)).map((a) => () => one(w, a)));
+  const jobs = walls.flatMap((w) => (PAIRS[path.basename(w.photoUrl).replace(/\.[^.]+$/, "")] ?? []).filter((a) => !af || a.includes(af)).map((a) => () => one(w, a)));
   for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map((j) => j().catch((e) => console.error("FAIL", (e as Error).message))));
 }
 main();

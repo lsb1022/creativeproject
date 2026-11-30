@@ -62,16 +62,16 @@ export function ConditionFields(p: Props) {
       <section>
         <div className="mb-2.5 flex items-baseline gap-2 max-lg:flex-col max-lg:gap-1">
           <h2 className="text-[20px] font-bold">가게 위치 안내</h2>
-          <span className="text-[14px] text-mute">광고에 꼭 들어가요. 이 건물에 가게가 있다고 오해하지 않게요</span>
+          <span className="text-[14px] text-mute">넣고 싶을 때만 적어요. 적으면 광고 아래에 같이 들어가요</span>
         </div>
         <div className="flex gap-3 max-sm:flex-col">
           <label className="flex h-14 flex-[418] items-center max-sm:flex-none gap-2.5 rounded-xl bg-bg px-4">
             <span className="shrink-0 text-[14px] font-medium text-mute">위치 문구</span>
-            <input name="locationLine" defaultValue={p.locationLine} required placeholder="홍대입구역 3번 출구, 도보 3분" className="min-w-0 flex-1 bg-transparent text-[16px] font-bold placeholder:font-medium placeholder:text-faint focus:outline-none" />
+            <input name="locationLine" defaultValue={p.locationLine} placeholder="홍대입구역 3번 출구, 도보 3분" className="min-w-0 flex-1 bg-transparent text-[16px] font-bold placeholder:font-medium placeholder:text-faint focus:outline-none" />
           </label>
           <label className="flex h-14 flex-[290] items-center max-sm:flex-none gap-2.5 rounded-xl bg-bg px-4">
             <span className="shrink-0 text-[14px] font-medium text-mute">QR 주소</span>
-            <input name="qrUrl" defaultValue={p.qrUrl.replace(/^https?:\/\//, "")} required placeholder="haeum.kr/map" className="min-w-0 flex-1 bg-transparent text-[16px] font-bold placeholder:font-medium placeholder:text-faint focus:outline-none" />
+            <input name="qrUrl" defaultValue={p.qrUrl.replace(/^https?:\/\//, "")} placeholder="haeum.kr/map" className="min-w-0 flex-1 bg-transparent text-[16px] font-bold placeholder:font-medium placeholder:text-faint focus:outline-none" />
           </label>
         </div>
       </section>
