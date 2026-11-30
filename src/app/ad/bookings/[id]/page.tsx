@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { fillRender } from "@/lib/render-ai";
 import { renderFor } from "@/lib/renders";
 import { desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
@@ -20,6 +22,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   const st = BOOKING_STATUS[b.status];
   const review = b.reviews[0];
   const w = b.wall;
+  if (!b.renderUrl) after(() => fillRender(b.id));
   const frac = { fracW: Math.min(1, b.adWidthM / (w.zoneWidthM ?? b.adWidthM)), fracH: Math.min(1, b.adHeightM / (w.zoneHeightM ?? b.adHeightM)) };
   const closed = b.status === "REJECTED" || b.status === "CANCELLED";
   const cancellable = ["HARMONY_REVIEW", "REVISION_PROPOSED", "OWNER_REVIEW"].includes(b.status);

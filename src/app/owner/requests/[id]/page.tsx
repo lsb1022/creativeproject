@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { fillRender } from "@/lib/render-ai";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ownerDecide } from "@/app/actions";
@@ -17,6 +19,7 @@ export default async function RequestPage({ params }: PageProps<"/owner/requests
   const b = await db.query.bookings.findFirst({ where: eq(bookings.id, id), with: { campaign: true, wall: true } });
   if (!b || b.wall.ownerId !== user.id) notFound();
   const w = b.wall;
+  if (!b.renderUrl) after(() => fillRender(b.id));
   const open = b.status === "OWNER_REVIEW";
   const rows: [string, string][] = [["이용료", won(b.spaceFee)], ["수수료", "광고주 부담"], ["설치와 철거", "등록 업체"], ["어울림 심사", `${b.harmonyScore ?? b.estHarmony}점${b.harmonyScore ? ", 통과" : ""}`]];
   return (

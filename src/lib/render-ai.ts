@@ -83,3 +83,22 @@ export async function renderOnWall(wall: Wall, b: Placed): Promise<string | null
     return null;
   }
 }
+
+const queued = new Set<string>();
+
+/**
+ * 걸린 모습 사진이 아직 없는 신청이면 뒤에서 만들어 둔다. 화면을 기다리게 하지 않고, 다음에 열 때 보인다.
+ * 페이지에서 after() 안에 넣어 부른다.
+ */
+export async function fillRender(bookingId: string) {
+  if (!renderEnabled() || queued.has(bookingId)) return;
+  queued.add(bookingId);
+  const { db } = await import("@/db");
+  const { bookings } = await import("@/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const b = await db.query.bookings.findFirst({ where: eq(bookings.id, bookingId), with: { wall: true } });
+  if (!b || b.renderUrl) return;
+  const url = await renderOnWall(b.wall, b);
+  if (url) await db.update(bookings).set({ renderUrl: url }).where(eq(bookings.id, bookingId));
+  else queued.delete(bookingId);
+}

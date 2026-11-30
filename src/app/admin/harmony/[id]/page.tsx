@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { fillRender } from "@/lib/render-ai";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { submitHarmony } from "@/app/actions";
@@ -18,6 +20,7 @@ export default async function HarmonyReviewPage({ params, searchParams }: PagePr
   const b = await db.query.bookings.findFirst({ where: eq(bookings.id, id), with: { campaign: true, wall: true } });
   if (!b) notFound();
   const w = b.wall;
+  if (!b.renderUrl) after(() => fillRender(b.id));
   const ai = b.aiReview;
   return (
     <form action={submitHarmony}>
