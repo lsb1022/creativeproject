@@ -1,6 +1,5 @@
 "use server";
 
-import bcrypt from "bcryptjs";
 import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,7 +7,7 @@ import sharp from "sharp";
 import { db } from "@/db";
 import { bookings, campaigns, harmonyReviews, notifications, payments, payouts, users, walls, type Role, type SizeTier, type Zoning } from "@/db/schema";
 import { endSession, HOME, requireUser, startSession } from "@/lib/auth";
-import { addDays, adSize, DISTRICTS, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, HARMONY_ITEMS, HARMONY_PASS, isLegal, LEGAL, PRICE_ADJ_MAX, quote, TIERS, ZONING } from "@/lib/domain";
+import { addDays, adSize, DISTRICTS, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, HARMONY_ITEMS, HARMONY_PASS, isLegal, LEGAL, PRICE_ADJ_MAX, quote, tierForArea, TIERS, ZONING } from "@/lib/domain";
 import { busyWallIds } from "@/lib/availability";
 import { notify } from "@/lib/notify";
 import { paymentProvider } from "@/lib/payment";
@@ -67,21 +66,16 @@ async function proposeZone(wall: typeof walls.$inferSelect, measure = false) {
 
 /* ───────── 계정 ───────── */
 
-export async function login(f: FormData) {
-  const user = await db.query.users.findFirst({ where: eq(users.email, str(f, "email").toLowerCase()) });
-  if (!user || !(await bcrypt.compare(str(f, "password"), user.passwordHash))) fail("/login", "이메일이나 비밀번호가 맞지 않아요.");
-  await startSession(user!.id);
-  redirect(HOME[user!.role]);
-}
-
-export async function signup(f: FormData) {
-  const email = str(f, "email").toLowerCase();
-  const name = str(f, "name");
-  const password = str(f, "password");
-  const role = (str(f, "role") === "OWNER" ? "OWNER" : "ADVERTISER") as Role;
-  if (!email.includes("@") || !name || password.length < 8) fail("/signup", "이름, 이메일, 8자 이상 비밀번호를 넣어주세요.");
-  if (await db.query.users.findFirst({ where: eq(users.email, email) })) fail("/signup", "이미 가입한 이메일이에요.");
-  const [user] = await db.insert(users).values({ email, name, role, passwordHash: await bcrypt.hash(password, 10) }).returning();
+/** 시연용 시작. 로그인 없이 역할별 예시 계정으로 바로 들어간다. */
+const DEMO: Record<Role, { email: string; name: string }> = {
+  ADVERTISER: { email: "advertiser@wallit.kr", name: "해움 마케팅팀" },
+  OWNER: { email: "owner@wallit.kr", name: "김벽산" },
+  ADMIN: { email: "admin@wallit.kr", name: "WALLIT 운영" },
+};
+export async function enter(f: FormData) {
+  const role = (str(f, "role") in DEMO ? str(f, "role") : "ADVERTISER") as Role;
+  let user = await db.query.users.findFirst({ where: eq(users.email, DEMO[role].email) });
+  if (!user) [user] = await db.insert(users).values({ ...DEMO[role], role, passwordHash: "-" }).returning();
   await startSession(user.id);
   redirect(HOME[role]);
 }
@@ -138,11 +132,17 @@ export async function updateCampaign(f: FormData) {
   let qrUrl = str(f, "qrUrl");
   if (qrUrl && !/^https?:\/\//.test(qrUrl)) qrUrl = "https://" + qrUrl;
   const startDate = new Date(str(f, "startDate"));
-  const tier = str(f, "sizeTier") as SizeTier;
+  let tier = str(f, "sizeTier") as SizeTier;
+  // 크기를 직접 넣었으면 가로(m)와 파일 비율로 면적을 구하고, 가장 가까운 상품 이름을 붙인다
+  const customW = num(f, "customWidthM");
+  const customAreaM2 = customW > 0 ? Math.min(LEGAL.maxAreaM2, Math.max(4, Math.round(customW * customW * (c.fileH / c.fileW) * 10) / 10)) : null;
+  if (customAreaM2) tier = tierForArea(customAreaM2);
+  const lat = num(f, "areaLat"), lng = num(f, "areaLng"), radius = num(f, "areaRadiusM");
+  const area = lat && lng && radius > 0 ? { areaLat: lat, areaLng: lng, areaRadiusM: Math.round(radius) } : { areaLat: null, areaLng: null, areaRadiusM: null };
   if (!locationLine || !/^https?:\/\/[^\s.]+\.[^\s]+/.test(qrUrl)) fail(back, "가게 위치 문구와 QR 주소는 꼭 필요해요.");
   if (!(tier in TIERS) || Number.isNaN(startDate.getTime())) fail(back, "크기와 시작일을 골라주세요.");
-  if (startDate < addDays(new Date(), 13)) fail(back, "허가에 시간이 걸려서 2주 뒤부터 시작할 수 있어요.");
-  await db.update(campaigns).set({ locationLine, qrUrl, startDate, sizeTier: tier, district: str(f, "district"), weeks: Math.max(4, num(f, "weeks") || 4), budget: Math.max(100, num(f, "budget")) * 10_000 }).where(eq(campaigns.id, c.id));
+  if (startDate < addDays(new Date(), 19)) fail(back, "허가와 제작에 3주가 걸려요. 더 뒤의 날짜를 골라주세요.");
+  await db.update(campaigns).set({ locationLine, qrUrl, startDate, sizeTier: tier, customAreaM2, ...area, district: str(f, "district"), weeks: Math.min(12, Math.max(4, Math.round(num(f, "weeks")) || 4)), budget: Math.max(100, num(f, "budget")) * 10_000 }).where(eq(campaigns.id, c.id));
   redirect(`${back}/walls`);
 }
 
@@ -157,8 +157,8 @@ export async function createBooking(f: FormData) {
   const end = addDays(campaign.startDate, campaign.weeks * 7 - 1);
   if ((await busyWallIds(campaign.startDate, end)).has(wall.id)) fail(back, "그 기간에는 이미 다른 광고가 잡혀 있어요.");
 
-  const size = adSize(campaign.sizeTier, campaign.fileW, campaign.fileH, wall);
-  const q = quote(campaign.sizeTier, campaign.weeks, wall.dailyFootfall, size.shrunk ? size.areaM2 : undefined, wall.priceAdj);
+  const size = adSize(campaign.sizeTier, campaign.fileW, campaign.fileH, wall, campaign.customAreaM2);
+  const q = quote(campaign.sizeTier, campaign.weeks, wall.dailyFootfall, size.shrunk || campaign.customAreaM2 ? size.areaM2 : undefined, wall.priceAdj);
   const method = str(f, "method") || "카드";
   const paid = await paymentProvider.charge({ amount: q.total, method, orderName: `${wall.name} ${TIERS[campaign.sizeTier].label} 벽면 광고` });
   if (!paid.ok) return fail(back, "결제가 되지 않았어요. 다른 수단으로 다시 해주세요.");

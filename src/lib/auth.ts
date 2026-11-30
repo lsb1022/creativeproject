@@ -48,7 +48,7 @@ export const HOME: Record<Role, string> = { ADVERTISER: "/ad", OWNER: "/owner", 
 /** 로그인과 역할을 확인한다. 서버 액션과 페이지 양쪽에서 부른다. */
 export async function requireUser(role?: Role) {
   const user = await currentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/");
   if (role && user.role !== role) redirect(HOME[user.role]);
   return user;
 }

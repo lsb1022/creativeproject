@@ -46,3 +46,4 @@ next-env.d.ts
 /storage/uploads/*
 !/storage/uploads/.gitkeep
 !.env.example
+/storage/pg

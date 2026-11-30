@@ -57,9 +57,9 @@ export function priceForArea(areaM2: number) {
   return pts[pts.length - 1].price4w;
 }
 
-/** areaM2 를 주면 (광고가 줄어든 경우) 상품 정가 대신 그 면적에 맞춘 값으로 계산한다. */
+/** areaM2 를 주면 (광고가 줄었거나 크기를 직접 넣은 경우) 상품 정가 대신 그 면적에 맞춘 값으로 계산한다. */
 export function quote(tier: SizeTier, weeks: number, dailyFootfall: number, areaM2?: number, priceAdj = 0) {
-  const base = areaM2 && areaM2 < TIERS[tier].areaM2 ? Math.min(TIERS[tier].price4w, priceForArea(areaM2)) : TIERS[tier].price4w;
+  const base = areaM2 && Math.abs(areaM2 - TIERS[tier].areaM2) > 0.5 ? priceForArea(areaM2) : TIERS[tier].price4w;
   const total = Math.round((base * (weeks / 4) * priceFactor(dailyFootfall) * (1 + priceAdj)) / 10_000) * 10_000;
   const spaceFee = Math.round(total * SPLIT.space);
   const productionFee = Math.round(total * SPLIT.production);
@@ -69,9 +69,9 @@ export function quote(tier: SizeTier, weeks: number, dailyFootfall: number, area
 }
 
 /** 파일 비율과 상품 크기로 광고의 실제 크기를 정하고, 벽 구역과 법정 한도 안으로 줄인다. */
-export function adSize(tier: SizeTier, fileW: number, fileH: number, wall: Pick<Wall, "zoneWidthM" | "zoneHeightM" | "wallHeightM">) {
+export function adSize(tier: SizeTier, fileW: number, fileH: number, wall: Pick<Wall, "zoneWidthM" | "zoneHeightM" | "wallHeightM">, areaM2: number | null = null) {
   const aspect = fileW / fileH;
-  let w = Math.sqrt(TIERS[tier].areaM2 * aspect);
+  let w = Math.sqrt((areaM2 ?? TIERS[tier].areaM2) * aspect);
   let h = w / aspect;
   const maxW = wall.zoneWidthM ?? Infinity;
   const maxH = Math.min(wall.zoneHeightM ?? Infinity, wall.wallHeightM * LEGAL.maxHeightRatio);
@@ -140,6 +140,22 @@ export const WALL_STATUS: Record<WallStatus, { label: string; tone: "blue" | "te
 
 export const CATEGORIES = ["패션, 뷰티", "식음료", "문화, 전시", "IT, 서비스", "생활, 리빙", "공공, 캠페인"] as const;
 export const DISTRICTS = ["홍대입구역", "연남동", "합정역", "상수동"] as const;
+export const DISTRICT_CENTER: Record<(typeof DISTRICTS)[number], [number, number]> = { 홍대입구역: [37.5572, 126.9245], 연남동: [37.5627, 126.9254], 합정역: [37.5495, 126.9139], 상수동: [37.5478, 126.9229] };
+
+/** 두 지점 사이 거리 (m) */
+export function distanceM(a: [number, number], b: [number, number]) {
+  const rad = Math.PI / 180, dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2;
+  return 6_371_000 * 2 * Math.asin(Math.sqrt(h));
+}
+/** 가장 가까운 동네 이름 */
+export function nearestDistrict(p: [number, number]) {
+  return DISTRICTS.reduce((best, d) => (distanceM(p, DISTRICT_CENTER[d]) < distanceM(p, DISTRICT_CENTER[best]) ? d : best), DISTRICTS[0] as (typeof DISTRICTS)[number]);
+}
+/** 직접 넣은 면적이 어느 상품에 가장 가까운지 */
+export function tierForArea(areaM2: number): SizeTier {
+  return areaM2 < 40 ? "S" : areaM2 < 105 ? "M" : "L";
+}
 
 export function wallConditions(w: Pick<Wall, "condCommercial" | "condFloors" | "condNoRoofSign" | "condNoViolation" | "condConsent">) {
   return [
@@ -178,9 +194,9 @@ export function wallOffer(w: Pick<Wall, "zoneWidthM" | "zoneHeightM" | "wallHeig
 export const AD_STEPS = ["파일 올리기", "조건 고르기", "벽 고르기", "자리 확인", "결제"] as const;
 
 /** 벽을 정하기 전, 상품 크기와 파일 비율만으로 본 광고 크기 */
-export function tierSize(tier: SizeTier, fileW: number, fileH: number) {
+export function tierSize(tier: SizeTier, fileW: number, fileH: number, areaM2: number | null = null) {
   const aspect = fileW / fileH;
-  const w = Math.sqrt(TIERS[tier].areaM2 * aspect);
+  const w = Math.sqrt((areaM2 ?? TIERS[tier].areaM2) * aspect);
   return { widthM: Math.round(w * 10) / 10, heightM: Math.round((w / aspect) * 10) / 10 };
 }
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];

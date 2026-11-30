@@ -13,7 +13,7 @@ import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
-import { AD_STEPS, addDays, count, fmtRange, isLegal, man, manwon, TIERS, VIEW_RATE, VIEW_RATE_SOURCE } from "@/lib/domain";
+import { AD_STEPS, addDays, count, distanceM, isLegal, man, manwon, VIEW_RATE, VIEW_RATE_SOURCE } from "@/lib/domain";
 import { offer, rank, type Purpose } from "@/lib/offers";
 
 const PURPOSES: { key: Purpose; label: string }[] = [
@@ -33,7 +33,11 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
   // 1단계: 합법 조건을 채우고 그 기간이 비어 있는 벽만 남긴다. 2단계: 광고 효과와 건물 적합성을 계산한다. 3단계: 목적에 따라 줄 세운다.
   const busy = await busyWallIds(c.startDate, addDays(c.startDate, c.weeks * 7 - 1));
   const legal = (await db.query.walls.findMany({ where: eq(walls.status, "LISTED") })).filter((w) => isLegal(w) && w.adQuad && !busy.has(w.id));
-  const offers = legal.map((w) => offer(c, w));
+  // 지도에 범위를 그렸으면 그 안의 벽만 본다. 하나도 없으면 가까운 순서로 전부 보여준다
+  const center: [number, number] | null = c.areaLat && c.areaLng ? [c.areaLat, c.areaLng] : null;
+  const inArea = center && c.areaRadiusM ? legal.filter((w) => distanceM(center, [w.lat, w.lng]) <= c.areaRadiusM!) : legal;
+  const outside = Boolean(center) && inArea.length === 0;
+  const offers = (outside ? legal : inArea).map((w) => offer(c, w));
   const inBudget = offers.filter((o) => !o.overBudget);
   const top = rank(inBudget.length ? inBudget : offers, purpose).slice(0, 3);
   const best = top[0];
@@ -57,6 +61,7 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
           <div className="flex-1 max-lg:hidden" />
           {best && <ExposureDialog footfall={count(best.wall.dailyFootfall)} footfallSource={best.wall.footfallSource} viewRatePct={VIEW_RATE * 100} viewRateSource={VIEW_RATE_SOURCE} days={c.weeks * 7} exposure={count(best.exposure)} />}
         </div>
+        {outside && <div className="rounded-xl bg-warn-weak px-4 py-3 text-[15px] font-medium text-[#c96a00]">그린 범위 안에는 아직 등록된 벽이 없어서, 다른 동네의 벽을 보여드려요.</div>}
         {top.length === 0 ? (
           <div className="grid h-[506px] place-items-center max-lg:h-[240px] rounded-3xl bg-white text-[17px] text-mute">조건에 맞는 벽이 아직 없어요.</div>
         ) : (

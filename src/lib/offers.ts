@@ -3,9 +3,9 @@ import { adSize, estimateHarmony, exposureFor, quote } from "./domain";
 
 /** 한 캠페인을 한 벽에 걸었을 때의 크기, 비용, 노출, 예상 어울림 */
 export function offer(c: Campaign, w: Wall) {
-  const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
-  const q = quote(c.sizeTier, c.weeks, w.dailyFootfall, size.shrunk ? size.areaM2 : undefined, w.priceAdj);
-  const full = quote(c.sizeTier, c.weeks, w.dailyFootfall, undefined, w.priceAdj).total;
+  const size = adSize(c.sizeTier, c.fileW, c.fileH, w, c.customAreaM2);
+  const q = quote(c.sizeTier, c.weeks, w.dailyFootfall, size.shrunk || c.customAreaM2 ? size.areaM2 : undefined, w.priceAdj);
+  const full = quote(c.sizeTier, c.weeks, w.dailyFootfall, c.customAreaM2 ?? undefined, w.priceAdj).total;
   return {
     wall: w,
     size,

@@ -7,6 +7,8 @@ import { currentUser, HOME } from "@/lib/auth";
 import { IconBell, IconUser } from "./icons";
 import { NavLinks } from "./NavLinks";
 
+const ROLE_LABEL: Record<Role, string> = { ADVERTISER: "광고주", OWNER: "건물주", ADMIN: "운영자" };
+
 const NAV: Record<Role, { href: string; label: string; match: string[] }[]> = {
   ADVERTISER: [
     { href: "/ad", label: "홈", match: ["/ad"] },
@@ -46,13 +48,13 @@ export async function Header() {
               <summary aria-label="내 계정" className="grid size-10 cursor-pointer list-none place-items-center rounded-full bg-fill text-sub [&::-webkit-details-marker]:hidden"><IconUser size={22} strokeWidth={1.8} /></summary>
               <div className="absolute right-0 top-12 w-56 rounded-2xl bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
                 <p className="px-3 py-2 text-[15px] font-bold text-ink">{user.name}</p>
-                <p className="px-3 pb-2 text-[13px] text-mute">{user.email}</p>
-                <form action={logout}><button className="w-full rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-sub hover:bg-fill">로그아웃</button></form>
+                <p className="px-3 pb-2 text-[13px] text-mute">{ROLE_LABEL[user.role]}로 보는 중</p>
+                <form action={logout}><button className="w-full rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-sub hover:bg-fill">처음 화면으로</button></form>
               </div>
             </details>
           </div>
         ) : (
-          <Link href="/login" className="px-2 py-3 text-[15px] font-medium text-sub hover:text-ink">로그인</Link>
+          <span />
         )}
       </div>
     </header>

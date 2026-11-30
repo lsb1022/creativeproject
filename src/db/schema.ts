@@ -85,6 +85,12 @@ export const campaigns = sqliteTable("campaigns", {
   fileH: integer("file_h").notNull(),
   toneHex: text("tone_hex").notNull(),
   sizeTier: text("size_tier").$type<SizeTier>().notNull(),
+  /** 크기를 직접 넣었을 때의 면적(㎡). 비어 있으면 상품 크기 그대로다 */
+  customAreaM2: real("custom_area_m2"),
+  /** 지도에 그린 범위. 가운데와 반경(m). 비어 있으면 동네 이름만 쓴다 */
+  areaLat: real("area_lat"),
+  areaLng: real("area_lng"),
+  areaRadiusM: real("area_radius_m"),
   locationLine: text("location_line").notNull(),
   qrUrl: text("qr_url").notNull(),
   district: text("district").notNull(),

@@ -1,11 +1,12 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { IconCamera, IconCheck, IconImage, IconPin, IconSpark, IconWon } from "@/components/icons";
-import { LinkButton } from "@/components/ui";
+import { enter } from "@/app/actions";
+import { Button } from "@/components/ui";
 
-const SIDES: { title: string; img: string; steps: [ReactNode, string][]; cta: string; href: string }[] = [
-  { title: "광고하기", img: "/samples/landing-ad.jpg", steps: [[<IconImage key="a" size={18} />, "광고 파일 올리기"], [<IconPin key="b" size={18} />, "잘 보이고 잘 어울리는 벽 추천받기"], [<IconCheck key="c" size={18} />, "신청하면 허가와 설치까지"]], cta: "광고 시작하기", href: "/ad/new" },
-  { title: "벽 빌려주기", img: "/samples/landing-wall.jpg", steps: [[<IconCamera key="a" size={18} />, "휴대폰으로 벽 찍기"], [<IconSpark key="b" size={18} />, "어울리는 광고만 골라서 승인"], [<IconWon key="c" size={18} />, "건물은 돋보이고 수익도 받기"]], cta: "벽 등록하기", href: "/owner/walls/new" },
+const SIDES: { title: string; img: string; steps: [ReactNode, string][]; cta: string; role: "ADVERTISER" | "OWNER" }[] = [
+  { title: "광고하기", img: "/samples/landing-ad.jpg", steps: [[<IconImage key="a" size={18} />, "광고 파일 올리기"], [<IconPin key="b" size={18} />, "잘 보이고 잘 어울리는 벽 추천받기"], [<IconCheck key="c" size={18} />, "신청하면 허가와 설치까지"]], cta: "광고주로 시작하기", role: "ADVERTISER" },
+  { title: "벽 빌려주기", img: "/samples/landing-wall.jpg", steps: [[<IconCamera key="a" size={18} />, "휴대폰으로 벽 찍기"], [<IconSpark key="b" size={18} />, "어울리는 광고만 골라서 승인"], [<IconWon key="c" size={18} />, "건물은 돋보이고 수익도 받기"]], cta: "건물주로 시작하기", role: "OWNER" },
 ];
 
 export default function Home() {
@@ -30,10 +31,17 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <LinkButton href={s.href} size="lg" block>{s.cta}</LinkButton>
+            <form action={enter}>
+              <input type="hidden" name="role" value={s.role} />
+              <Button size="lg" block>{s.cta}</Button>
+            </form>
           </div>
         ))}
       </div>
+      <form action={enter} className="mt-6 text-center">
+        <input type="hidden" name="role" value="ADMIN" />
+        <button className="text-[15px] font-medium text-sub2 underline underline-offset-4 hover:text-ink">운영자 화면 보기</button>
+      </form>
     </div>
   );
 }
