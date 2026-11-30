@@ -16,7 +16,11 @@ export function loadKakao(): Promise<any | null> {
         document.head.appendChild(s);
       });
       const kakao = (window as any).kakao;
-      await new Promise<void>((ok) => kakao.maps.load(() => ok()));
+      // 본체 스크립트를 못 받으면 load 가 끝나지 않으므로, 8초를 넘기면 포기하고 기본 지도로 간다
+      await new Promise<void>((ok, fail) => {
+        const t = setTimeout(() => fail(new Error("kakao load timeout")), 8000);
+        kakao.maps.load(() => { clearTimeout(t); ok(); });
+      });
       return kakao;
     } catch {
       return null;
