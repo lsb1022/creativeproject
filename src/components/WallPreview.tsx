@@ -23,6 +23,9 @@ type Props = {
   movable?: boolean;
   /** 미리 만들어 둔 '광고가 걸린 사진'. 있으면 겹쳐 그리지 않고 이 사진을 쓴다 */
   renderUrl?: string | null;
+  /** 자리를 바깥에서 쥐고 있을 때 (사진과 정면 보기가 같은 자리를 쓰게) */
+  value?: [number, number];
+  onChange?: (pos: [number, number]) => void;
   className?: string;
   children?: React.ReactNode;
 };
@@ -35,7 +38,7 @@ const BASE = 600;
  * 건물에 어울리되 건물의 간판이 아니라 따로 건 광고 매체로 보여야 하기 때문이다.
  * renderUrl 이 있으면 미리 만들어 둔 사진을 그대로 보여준다.
  */
-export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, renderUrl, className, children }: Props) {
+export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, renderUrl, value, onChange, className, children }: Props) {
   if (renderUrl && !movable) {
     return (
       <div className={`relative overflow-hidden bg-fill ${className ?? ""}`} style={{ aspectRatio: `${photoW} / ${photoH}` }}>
@@ -45,13 +48,15 @@ export function WallPreview({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, 
       </div>
     );
   }
-  return <Live {...{ photoUrl, photoW, photoH, quad, adUrl, fracW, fracH, posU, posV, showZone, outline, label, movable, className, children }} />;
+  return <Live {...{ photoUrl, photoW, photoH, quad, adUrl, fracW, fracH, posU, posV, showZone, outline, label, movable, value, onChange, className, children }} />;
 }
 
-function Live({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, className, children }: Props) {
+function Live({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, posU = 0.5, posV = 0.5, showZone, outline, label, movable, value, onChange, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number]>([0, 0]);
-  const [pos, setPos] = useState<[number, number]>([posU, posV]);
+  const [inner, setInner] = useState<[number, number]>([posU, posV]);
+  const pos = value ?? inner;
+  const setPos = onChange ?? setInner;
   const drag = useRef<{ x: number; y: number; u: number; v: number } | null>(null);
 
   useEffect(() => {
@@ -128,7 +133,7 @@ function Live({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, pos
         </span>
       )}
       {children}
-      {movable && (
+      {movable && !value && (
         <>
           <input type="hidden" name="posU" value={pos[0].toFixed(3)} />
           <input type="hidden" name="posV" value={pos[1].toFixed(3)} />

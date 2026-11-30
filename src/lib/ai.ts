@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { HARMONY_ITEMS } from "./domain";
-import { UPLOAD_DIR } from "./storage";
+import { readStored } from "./storage";
 
 /**
  * Claude API(이미지 인식)로 하는 자동 분석.
@@ -13,8 +13,12 @@ const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5";
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
 export async function loadImage(url: string) {
-  const file = url.startsWith("/api/files/") ? path.join(UPLOAD_DIR, path.basename(url)) : path.join(process.cwd(), "public", url);
-  return readFile(file);
+  if (url.startsWith("/api/files/")) {
+    const buf = await readStored(path.basename(url));
+    if (!buf) throw new Error("저장된 파일을 찾지 못했어요.");
+    return buf;
+  }
+  return readFile(path.join(process.cwd(), "public", url));
 }
 
 async function toBlock(buf: Buffer) {

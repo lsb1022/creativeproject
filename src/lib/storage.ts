@@ -1,13 +1,13 @@
 import "server-only";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { files } from "@/db/schema";
 import sharp from "sharp";
 
 /**
- * 올린 파일 저장소. 지금은 서버 디스크(storage/uploads)에 두고 /api/files 로 내보낸다.
- * 운영에서는 이 파일만 S3 같은 객체 저장소로 바꾸면 된다.
+ * 올린 파일 저장소. DB 의 files 표에 두고 /api/files 로 내보낸다.
+ * DB 를 외부(Turso)에 두면 서버가 다시 켜져도 사진이 남는다.
  */
-export const UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
 const MAX_BYTES = 50 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -20,23 +20,38 @@ export async function imageMeta(buf: Buffer) {
   return { width: meta.width ?? 0, height: meta.height ?? 0, toneHex };
 }
 
+/** 너무 큰 사진은 긴 변 3200px 로 줄여서 둔다 (DB 한 줄이 지나치게 커지지 않게) */
+const STORE_MAX_PX = 3200;
+const STORE_MAX_BYTES = 4 * 1024 * 1024;
+
+async function put(buf: Buffer, ext: string) {
+  const name = `${crypto.randomUUID()}.${ext}`;
+  await db.insert(files).values({ name, data: buf });
+  return `/api/files/${name}`;
+}
+
+/** 저장해 둔 파일을 읽는다. 없으면 null */
+export async function readStored(name: string) {
+  const row = await db.query.files.findFirst({ where: eq(files.name, name) });
+  return row ? Buffer.from(row.data) : null;
+}
+
 export async function saveImage(file: File): Promise<StoredImage> {
   if (!ALLOWED.has(file.type)) throw new Error("JPG, PNG, WEBP 파일만 올릴 수 있어요.");
   if (file.size > MAX_BYTES) throw new Error("50MB까지 올릴 수 있어요.");
-  const buf = Buffer.from(await file.arrayBuffer());
-  const meta = await imageMeta(buf);
+  let buf: Buffer = Buffer.from(await file.arrayBuffer());
+  let meta = await imageMeta(buf);
   if (!meta.width || !meta.height) throw new Error("이미지를 읽지 못했어요.");
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const name = `${crypto.randomUUID()}.${ext}`;
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, name), buf);
-  return { url: `/api/files/${name}`, name: file.name, ...meta };
+  let ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  if (buf.length > STORE_MAX_BYTES || Math.max(meta.width, meta.height) > STORE_MAX_PX) {
+    buf = await sharp(buf).rotate().resize(STORE_MAX_PX, STORE_MAX_PX, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#ffffff" }).jpeg({ quality: 88 }).toBuffer();
+    meta = await imageMeta(buf);
+    ext = "jpg";
+  }
+  return { url: await put(buf, ext), name: file.name, ...meta };
 }
 
 /** 서버에서 만든 이미지를 저장한다 */
 export async function saveBuffer(buf: Buffer, ext: "jpg" | "png" = "jpg") {
-  const name = `${crypto.randomUUID()}.${ext}`;
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, name), buf);
-  return `/api/files/${name}`;
+  return put(buf, ext);
 }

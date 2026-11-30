@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 const id = () =>
   text("id")
@@ -163,6 +163,13 @@ export const payouts = sqliteTable("payouts", {
   amount: integer("amount").notNull(),
   status: text("status").$type<"SCHEDULED" | "PAID" | "CANCELLED">().notNull(),
   dueDate: integer("due_date", { mode: "timestamp_ms" }).notNull(),
+  createdAt: createdAt(),
+});
+
+/** 올린 파일. 서버 디스크는 다시 켜질 때 지워질 수 있어서 DB 에 같이 둔다. */
+export const files = sqliteTable("files", {
+  name: text("name").primaryKey(),
+  data: blob("data", { mode: "buffer" }).notNull(),
   createdAt: createdAt(),
 });
 

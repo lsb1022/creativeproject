@@ -13,7 +13,8 @@ const secret = () => process.env.SESSION_SECRET ?? "dev-only-secret";
 const sign = (v: string) => createHmac("sha256", secret()).update(v).digest("base64url");
 
 export async function startSession(userId: string) {
-  const exp = Date.now() + 1000 * 60 * 60 * 24 * 14;
+  // 한 번 로그인하면 30일 동안 유지한다
+  const exp = Date.now() + 1000 * 60 * 60 * 24 * 30;
   const body = `${userId}.${exp}`;
   (await cookies()).set(COOKIE, `${body}.${sign(body)}`, {
     httpOnly: true,

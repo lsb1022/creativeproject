@@ -14,3 +14,7 @@ services:
         sync: false
       - key: SEED_PASSWORD
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
