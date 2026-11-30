@@ -76,6 +76,9 @@ export async function analyzeWall(photo: Buffer, hint: { floors?: number; wallWi
 - 벽이 기울어 보이면 그 기울기대로 네 모서리를 잡는다 (직사각형으로 펴지 않는다).
 - corners 는 [x, y] 네 개. 사진 폭과 높이에 대한 비율(0~1)이고 순서는 왼쪽 위, 오른쪽 위, 오른쪽 아래, 왼쪽 아래다.
 - 크기는 사진 속 출입문(높이 약 2.1m), 창문(높이 약 1.5m), 층 높이(약 3m), 자동차(길이 약 4.5m)를 기준으로 어림한다.
+- wall_width_m, wall_height_m 는 고른 벽면 전체의 크기다. 폭은 벽의 왼쪽 끝에서 오른쪽 끝까지, 높이는 땅에서 옥상 난간 아래까지다 (층수 × 약 3m 와 비슷해야 한다).
+- zone_width_m, zone_height_m 는 corners 로 잡은 구역의 실제 크기다. 벽 전체보다 작다.
+- floors 는 건물의 지상 층수다.
 ${hint.floors ? `- 건물주가 적은 층수: ${hint.floors}층` : ""}${hint.wallWidthM ? `\n- 건물주가 적은 벽 크기: 폭 ${hint.wallWidthM}m, 높이 ${hint.wallHeightM}m` : ""}
 note 에는 어느 벽을 골랐고 무엇을 기준으로 크기를 쟀는지, 건물주가 읽기 쉬운 한국어 한 문장(60자 이내, 해요체)으로 적는다.`,
     "record_wall",
@@ -100,10 +103,14 @@ note 에는 어느 벽을 골랐고 무엇을 기준으로 크기를 쟀는지, 
   }
   r.corners = corners as number[][];
   const round = (v: number) => Math.round(Number(v) * 10) / 10;
+  // 벽 높이를 구역 높이로 잘못 적는 경우가 있어서, 층수로 본 높이보다 턱없이 낮으면 층수 기준으로 바로잡는다
+  const floors = Math.max(1, Math.round(r.floors) || hint.floors || 1);
+  if (r.wall_height_m < floors * 2.4) r.wall_height_m = floors * 3.2;
+  if (r.wall_width_m < r.zone_width_m) r.wall_width_m = r.zone_width_m / 0.8;
   return {
     quad: r.corners.map((p) => [Number(clamp01(p[0]).toFixed(4)), Number(clamp01(p[1]).toFixed(4))] as [number, number]),
     wallWidthM: round(r.wall_width_m), wallHeightM: round(r.wall_height_m), zoneWidthM: round(r.zone_width_m), zoneHeightM: round(r.zone_height_m),
-    floors: Math.round(r.floors), note: String(r.note).slice(0, 200),
+    floors, note: String(r.note).slice(0, 200),
   };
 }
 

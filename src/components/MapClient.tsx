@@ -11,8 +11,8 @@ function Picker({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   return null;
 }
 
-export default function MapClient({ points = [], pick, center, zoom = 15, className }: { points?: MapPoint[]; pick?: boolean; center?: [number, number]; zoom?: number; className?: string }) {
-  const [picked, setPicked] = useState<[number, number] | null>(null);
+export default function MapClient({ points = [], pick, picked: initial, center, zoom = 15, className }: { points?: MapPoint[]; pick?: boolean; picked?: [number, number]; center?: [number, number]; zoom?: number; className?: string }) {
+  const [picked, setPicked] = useState<[number, number] | null>(initial ?? null);
   const c = center ?? (points[0] ? ([points[0].lat, points[0].lng] as [number, number]) : ([37.5568, 126.9237] as [number, number]));
   return (
     <div className={className}>

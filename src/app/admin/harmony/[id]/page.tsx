@@ -1,9 +1,10 @@
-import { Pending } from "@/components/Pending";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { submitHarmony } from "@/app/actions";
 import { ImageInput } from "@/components/ImageInput";
-import { Button, Card, Notice, PageHead } from "@/components/ui";
+import { Pending } from "@/components/Pending";
+import { ScoreCard } from "@/components/ScoreCard";
+import { Card, Notice, PageHead } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { bookings } from "@/db/schema";
@@ -22,46 +23,27 @@ export default async function HarmonyReviewPage({ params, searchParams }: PagePr
     <form action={submitHarmony}>
       <Pending title="심사 결과를 보내고 있어요" />
       <input type="hidden" name="bookingId" value={b.id} />
-      <PageHead title="어울림을 심사해주세요" sub={`${b.campaign.brand}, ${w.name}`} back="/admin/harmony" />
+      <PageHead title="어울림을 심사해주세요" sub={`${b.campaign.brand}, ${w.name}. 점수가 낮으면 건물에 맞게 고친 시안을 함께 보내요.`} />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
       {b.ownerNote && <div className="mb-6"><Notice tone="orange">건물주 요청: {b.ownerNote}</Notice></div>}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="space-y-4">
-          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (w.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (w.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} className="rounded-[24px]" />
-          <Card>
-            <h2 className="text-lg font-bold">점수가 낮으면 고친 시안 보내기</h2>
-            <p className="mb-4 mt-1 text-sm text-sub">건물 색과 선에 맞게 고친 파일을 올리면 광고주에게 “이건 어때요?”로 제안해요.</p>
-            <ImageInput name="revised" hint="고친 시안 (선택)" />
-            <label className="mt-4 flex items-center gap-3 text-[15px] text-body"><input type="checkbox" name="autoRevise" defaultChecked className="size-5 accent-brand" />파일을 올리지 않으면 벽 색에 맞춘 시안을 자동으로 만들어 보내기</label>
+      <div className="flex items-start gap-6 max-lg:flex-col max-lg:items-stretch">
+        <div className="flex min-w-0 flex-1 gap-4 max-md:flex-col">
+          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={b.fileUrl} fracW={Math.min(1, b.adWidthM / (w.zoneWidthM ?? b.adWidthM))} fracH={Math.min(1, b.adHeightM / (w.zoneHeightM ?? b.adHeightM))} posU={b.posU} posV={b.posV} className="!aspect-auto h-[560px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[300px] max-md:flex-none">
+            <span className="absolute left-4 top-4 rounded-lg bg-ink/85 px-2.5 py-1.5 text-[13px] font-bold text-white">광고주가 올린 시안</span>
+          </WallPreview>
+          <Card className="flex h-[560px] w-[320px] shrink-0 flex-col gap-3 !p-4 max-md:h-auto max-md:w-full">
+            <p className="text-[15px] font-bold">고친 시안 보내기</p>
+            <ImageInput name="revised" hint="고친 파일 (선택)" className="min-h-0 flex-1 max-md:min-h-56" />
+            <label className="flex items-start gap-2.5 text-[14px] leading-snug text-body"><input type="checkbox" name="autoRevise" defaultChecked className="mt-0.5 size-5 shrink-0 accent-brand" />파일을 올리지 않으면 벽 색에 맞춘 시안을 자동으로 만들어 보내기</label>
           </Card>
         </div>
-        <Card className="h-fit space-y-5">
+        <Card className="flex w-[432px] shrink-0 flex-col gap-3 max-lg:w-full">
           <div>
-            <h2 className="text-xl font-bold">어울림 채점</h2>
-            <p className="mt-1 text-sm text-sub">다섯 항목 합계 {HARMONY_PASS}점부터 통과예요.</p>
+            <h2 className="text-[20px] font-bold">어울림 채점</h2>
+            <p className="mt-0.5 text-[15px] text-sub">다섯 항목 합계 {HARMONY_PASS}점부터 통과예요</p>
           </div>
-          {ai && <Notice tone={ai.source === "ai" ? "blue" : "grey"}>{ai.source === "ai" ? `AI가 먼저 채점했어요: ${ai.total}점. ${ai.note}` : `자동 채점 초안 ${ai.total}점. ${ai.note}`} 확인하고 고쳐주세요.</Notice>}
-          {HARMONY_ITEMS.map((i) => (
-            <fieldset key={i.key}>
-              <legend className="text-[15px] font-semibold">{i.label}</legend>
-              <p className="mb-2 text-xs text-mute">{i.hint}</p>
-              <div className="grid grid-cols-5 gap-1.5">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <label key={n} className="cursor-pointer">
-                    <input type="radio" name={i.key} value={n} required defaultChecked={ai?.[i.key] === n} className="peer sr-only" />
-                    <span className="grid h-10 place-items-center rounded-lg bg-fill text-sm font-semibold text-sub peer-checked:bg-brand peer-checked:text-white">{n}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-          <label className="flex items-start gap-3 rounded-ctl bg-bg p-4 text-sm text-body">
-            <input type="checkbox" name="required" defaultChecked={ai?.required} className="mt-0.5 size-5 accent-brand" />
-            <span>필수 조건을 모두 채웠어요: 위치 문구, QR과 WALLIT 표식, 공통 틀, 간판 자리와 분리, 간판처럼 보이지 않음</span>
-          </label>
-          <div><label className="label" htmlFor="note">광고주에게 남길 말</label><input id="note" name="note" defaultValue={ai?.source === "ai" ? ai.note : ""} className="field" placeholder="색을 벽돌 톤에 맞추면 좋아요" /></div>
-          <Button size="lg" block>채점 끝내기</Button>
-          <p className="text-center text-xs text-mute">{HARMONY_PASS}점이 안 되거나 필수 조건이 빠지면 수정 요청으로 가요.</p>
+          {ai && <p className="rounded-[10px] bg-brand-weak px-3.5 py-2.5 text-[13px] font-medium leading-snug text-brand-strong">{ai.source === "ai" ? `AI 초안 ${ai.total}점. ${ai.note}` : `자동 초안 ${ai.total}점. ${ai.note}`}</p>}
+          <ScoreCard items={HARMONY_ITEMS} initial={Object.fromEntries(HARMONY_ITEMS.map((i) => [i.key, ai?.[i.key]]))} initialRequired={ai?.required ?? false} initialNote={ai?.source === "ai" ? ai.note : ""} pass={HARMONY_PASS} />
         </Card>
       </div>
     </form>

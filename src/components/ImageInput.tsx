@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 
-export function ImageInput({ name, hint, tall }: { name: string; hint: string; tall?: boolean }) {
+export function ImageInput({ name, hint, tall, className }: { name: string; hint: string; tall?: boolean; className?: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   return (
-    <label className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-card border-2 border-dashed border-line bg-bg text-center hover:border-brand ${tall ? "min-h-[420px]" : "min-h-64"}`}>
+    <label className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-card border-2 border-dashed border-line bg-bg text-center hover:border-brand ${className ?? (tall ? "min-h-[420px]" : "min-h-64")}`}>
       <input
         type="file"
         name={name}

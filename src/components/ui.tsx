@@ -61,7 +61,7 @@ export function Stat({ label, value, tall }: { label: string; value: ReactNode; 
 }
 
 /** 화면 제목. back 이 있으면 단계 화면용(뒤로 버튼, 오른쪽 단계 표시), 없으면 기본형이다. */
-export function PageHead({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: ReactNode }) {
+export function PageHead({ title, sub, back, right }: { title: ReactNode; sub?: string; back?: string; right?: ReactNode }) {
   if (!back) {
     return (
       <div className="mb-8 flex items-end justify-between gap-6 max-lg:mb-5">

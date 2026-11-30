@@ -58,9 +58,9 @@ export function priceForArea(areaM2: number) {
 }
 
 /** areaM2 를 주면 (광고가 줄어든 경우) 상품 정가 대신 그 면적에 맞춘 값으로 계산한다. */
-export function quote(tier: SizeTier, weeks: number, dailyFootfall: number, areaM2?: number) {
+export function quote(tier: SizeTier, weeks: number, dailyFootfall: number, areaM2?: number, priceAdj = 0) {
   const base = areaM2 && areaM2 < TIERS[tier].areaM2 ? Math.min(TIERS[tier].price4w, priceForArea(areaM2)) : TIERS[tier].price4w;
-  const total = Math.round((base * (weeks / 4) * priceFactor(dailyFootfall)) / 10_000) * 10_000;
+  const total = Math.round((base * (weeks / 4) * priceFactor(dailyFootfall) * (1 + priceAdj)) / 10_000) * 10_000;
   const spaceFee = Math.round(total * SPLIT.space);
   const productionFee = Math.round(total * SPLIT.production);
   const permitFee = Math.round(total * SPLIT.permit);
@@ -131,6 +131,7 @@ export const BOOKING_STATUS: Record<BookingStatus, { label: string; step: number
 };
 
 export const WALL_STATUS: Record<WallStatus, { label: string; tone: "blue" | "teal" | "green" | "red" | "grey" | "orange" }> = {
+  DRAFT: { label: "등록 중", tone: "grey" },
   REVIEW: { label: "검토 중", tone: "teal" },
   LISTED: { label: "공개 중", tone: "green" },
   REJECTED: { label: "반려됨", tone: "red" },
@@ -162,6 +163,17 @@ export function fmtRange(a: Date, b: Date) {
   return `${fmtDate(a)} – ${fmtDate(b)}`;
 }
 export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
+
+export const OWNER_STEPS = ["사진", "크기와 가격", "등록"] as const;
+/** 건물주가 추천 가격에서 움직일 수 있는 폭 */
+export const PRICE_ADJ_MAX = 0.125;
+
+/** 이 벽에 걸 수 있는 가장 큰 상품과, 그 상품 4주 기준 금액 */
+export function wallOffer(w: Pick<Wall, "zoneWidthM" | "zoneHeightM" | "wallHeightM" | "dailyFootfall" | "priceAdj">, priceAdj = w.priceAdj) {
+  const area = (w.zoneWidthM ?? 0) * Math.min(w.zoneHeightM ?? 0, w.wallHeightM * LEGAL.maxHeightRatio);
+  const tier: SizeTier = area >= TIERS.L.areaM2 ? "L" : area >= TIERS.M.areaM2 ? "M" : "S";
+  return { tier, areaM2: Math.round(area), ...quote(tier, 4, w.dailyFootfall, undefined, priceAdj) };
+}
 
 export const AD_STEPS = ["파일 올리기", "조건 고르기", "벽 고르기", "자리 확인", "결제"] as const;
 

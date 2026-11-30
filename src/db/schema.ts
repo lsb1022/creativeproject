@@ -12,7 +12,7 @@ const createdAt = () =>
 
 export type Role = "ADVERTISER" | "OWNER" | "ADMIN";
 export type Zoning = "CENTRAL" | "GENERAL" | "NEIGHBORHOOD" | "OTHER";
-export type WallStatus = "REVIEW" | "LISTED" | "REJECTED" | "PAUSED";
+export type WallStatus = "DRAFT" | "REVIEW" | "LISTED" | "REJECTED" | "PAUSED";
 export type SizeTier = "S" | "M" | "L";
 export type BookingStatus =
   | "HARMONY_REVIEW"
@@ -64,6 +64,8 @@ export const walls = sqliteTable("walls", {
   categories: text("categories").notNull().default(""),
   dailyFootfall: integer("daily_footfall").notNull(),
   footfallSource: text("footfall_source").notNull(),
+  /** 건물주가 추천 가격에서 올리거나 내린 비율 (-0.125 ~ 0.125) */
+  priceAdj: real("price_adj").notNull().default(0),
   status: text("status").$type<WallStatus>().notNull().default("REVIEW"),
   reviewNote: text("review_note"),
   /** 자동 분석이 남긴 말. 무엇을 기준으로 쟀는지 */

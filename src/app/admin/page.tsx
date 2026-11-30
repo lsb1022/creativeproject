@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, ne } from "drizzle-orm";
 import Image from "next/image";
 import { Badge, Empty, LinkButton, PageHead } from "@/components/ui";
 import { db } from "@/db";
@@ -8,7 +8,7 @@ import { WALL_STATUS, wallConditions } from "@/lib/domain";
 
 export default async function AdminWalls() {
   await requireUser("ADMIN");
-  const list = await db.query.walls.findMany({ orderBy: desc(walls.createdAt), with: { owner: true } });
+  const list = await db.query.walls.findMany({ where: ne(walls.status, "DRAFT"), orderBy: desc(walls.createdAt), with: { owner: true } });
   const sorted = [...list].sort((a, b) => Number(b.status === "REVIEW") - Number(a.status === "REVIEW"));
   return (
     <div>

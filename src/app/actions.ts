@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { db } from "@/db";
 import { bookings, campaigns, harmonyReviews, notifications, payments, payouts, users, walls, type Role, type SizeTier, type Zoning } from "@/db/schema";
 import { endSession, HOME, requireUser, startSession } from "@/lib/auth";
-import { addDays, adSize, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, HARMONY_ITEMS, HARMONY_PASS, isLegal, LEGAL, quote, TIERS, ZONING } from "@/lib/domain";
+import { addDays, adSize, DISTRICTS, estimateHarmony, exposureFor, FOOTFALL_DEFAULT_SOURCE, HARMONY_ITEMS, HARMONY_PASS, isLegal, LEGAL, PRICE_ADJ_MAX, quote, TIERS, ZONING } from "@/lib/domain";
 import { busyWallIds } from "@/lib/availability";
 import { notify } from "@/lib/notify";
 import { paymentProvider } from "@/lib/payment";
@@ -44,16 +44,18 @@ async function draftReview(b: { fileUrl: string; adWidthM: number; adHeightM: nu
 }
 
 /** 벽 사진을 분석해서 광고 구역을 제안한다. Claude 가 안 되면 벽 가운데 위쪽을 기본 구역으로 둔다. */
-async function proposeZone(wall: typeof walls.$inferSelect) {
+/** measure 가 참이면 벽 크기와 층수도 사진에서 어림한 값으로 채운다 (건물주가 아직 아무것도 적지 않았을 때). */
+async function proposeZone(wall: typeof walls.$inferSelect, measure = false) {
   let a = null;
   try {
-    a = await analyzeWall(await loadImage(wall.photoUrl), { floors: wall.floors, wallWidthM: wall.wallWidthM, wallHeightM: wall.wallHeightM });
+    a = await analyzeWall(await loadImage(wall.photoUrl), measure ? {} : { floors: wall.floors, wallWidthM: wall.wallWidthM, wallHeightM: wall.wallHeightM });
   } catch (e) {
     console.error("[proposeZone]", (e as Error).message);
   }
   if (a) {
-    const maxH = wall.wallHeightM * LEGAL.maxHeightRatio;
-    await db.update(walls).set({ adQuad: a.quad, zoneWidthM: a.zoneWidthM, zoneHeightM: Math.min(a.zoneHeightM, maxH), aiNote: a.note, aiSource: "ai" }).where(eq(walls.id, wall.id));
+    const size = measure && a.wallWidthM > 0 && a.wallHeightM > 0 ? { wallWidthM: a.wallWidthM, wallHeightM: a.wallHeightM, floors: Math.max(1, a.floors || wall.floors) } : {};
+    const maxH = (size.wallHeightM ?? wall.wallHeightM) * LEGAL.maxHeightRatio;
+    await db.update(walls).set({ ...size, adQuad: a.quad, zoneWidthM: a.zoneWidthM, zoneHeightM: Math.min(a.zoneHeightM, maxH), aiNote: a.note, aiSource: "ai" }).where(eq(walls.id, wall.id));
     return true;
   }
   await db.update(walls).set({
@@ -156,7 +158,7 @@ export async function createBooking(f: FormData) {
   if ((await busyWallIds(campaign.startDate, end)).has(wall.id)) fail(back, "그 기간에는 이미 다른 광고가 잡혀 있어요.");
 
   const size = adSize(campaign.sizeTier, campaign.fileW, campaign.fileH, wall);
-  const q = quote(campaign.sizeTier, campaign.weeks, wall.dailyFootfall, size.shrunk ? size.areaM2 : undefined);
+  const q = quote(campaign.sizeTier, campaign.weeks, wall.dailyFootfall, size.shrunk ? size.areaM2 : undefined, wall.priceAdj);
   const method = str(f, "method") || "카드";
   const paid = await paymentProvider.charge({ amount: q.total, method, orderName: `${wall.name} ${TIERS[campaign.sizeTier].label} 벽면 광고` });
   if (!paid.ok) return fail(back, "결제가 되지 않았어요. 다른 수단으로 다시 해주세요.");
@@ -233,15 +235,15 @@ export async function cancelBooking(f: FormData) {
 
 /* ───────── 건물주 ───────── */
 
-export async function registerWall(f: FormData) {
+async function ownWall(userId: string, wallId: string) {
+  const w = await db.query.walls.findFirst({ where: eq(walls.id, wallId) });
+  return w && w.ownerId === userId ? w : null;
+}
+
+/** 1단계. 사진만 올리면 임시 벽을 만들고 사진에서 크기와 광고 구역을 잰다. */
+export async function uploadWall(f: FormData) {
   const user = await requireUser("OWNER");
-  const zoning = (str(f, "zoning") in ZONING ? str(f, "zoning") : "OTHER") as Zoning;
-  const floors = num(f, "floors");
-  const name = str(f, "name");
-  const lat = num(f, "lat"), lng = num(f, "lng");
-  if (!name || !str(f, "address") || !lat || !lng) fail("/owner/walls/new", "건물 이름, 주소, 지도 위치를 넣어주세요.");
-  if (num(f, "wallWidthM") <= 0 || num(f, "wallHeightM") <= 0 || floors <= 0) fail("/owner/walls/new", "층수와 벽 크기를 넣어주세요.");
-  const file = f.get("photo");
+  const file = f.get("file");
   let img;
   try {
     if (!hasFile(file)) throw new Error("벽 사진을 올려주세요.");
@@ -250,16 +252,66 @@ export async function registerWall(f: FormData) {
     return fail("/owner/walls/new", (e as Error).message);
   }
   const [created] = await db.insert(walls).values({
-    ownerId: user.id, name, address: str(f, "address"), district: str(f, "district"), lat, lng,
-    photoUrl: img.url, photoW: img.width, photoH: img.height, floors, wallWidthM: num(f, "wallWidthM"), wallHeightM: num(f, "wallHeightM"),
-    facing: str(f, "facing") || "길에서 보여요", toneHex: img.toneHex, zoning,
-    condCommercial: ZONING[zoning].commercial, condFloors: floors >= 4,
-    condNoRoofSign: f.get("condNoRoofSign") === "on", condNoViolation: f.get("condNoViolation") === "on", condConsent: f.get("condConsent") === "on",
-    categories: f.getAll("categories").map(String).join(","), dailyFootfall: ZONING[zoning].footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "REVIEW",
+    ownerId: user.id, name: "새 벽", address: "", district: DISTRICTS[0], lat: 37.5563, lng: 126.9236,
+    photoUrl: img.url, photoW: img.width, photoH: img.height, floors: 4, wallWidthM: 10, wallHeightM: 12,
+    facing: "길에서 보여요", toneHex: img.toneHex, zoning: "GENERAL",
+    dailyFootfall: ZONING.GENERAL.footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "DRAFT",
   }).returning();
-  await proposeZone(created);
-  await notifyAdmins(`${name} 벽이 등록 검토를 기다려요.`, `/admin/walls/${created.id}`);
+  await proposeZone(created, true);
   redirect(`/owner/walls/${created.id}`);
+}
+
+/** 2단계. 사진에서 잰 벽 크기를 건물주가 고친다. 광고 구역도 같은 비율로 따라간다. */
+export async function updateWallSize(f: FormData) {
+  const user = await requireUser("OWNER");
+  const w = await ownWall(user.id, str(f, "wallId"));
+  if (!w || w.status !== "DRAFT") redirect("/owner");
+  const href = `/owner/walls/${w.id}`;
+  const width = num(f, "wallWidthM"), height = num(f, "wallHeightM");
+  if (!(width >= 2 && width <= 80) || !(height >= 4 && height <= 80)) fail(`${href}?edit=1`, "폭은 2m, 높이는 4m부터 넣을 수 있어요.");
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  await db.update(walls).set({
+    wallWidthM: r1(width), wallHeightM: r1(height),
+    zoneWidthM: r1(Math.min(width, ((w.zoneWidthM ?? w.wallWidthM * 0.6) * width) / w.wallWidthM)),
+    zoneHeightM: r1(Math.min(height * LEGAL.maxHeightRatio, ((w.zoneHeightM ?? w.wallHeightM * 0.4) * height) / w.wallHeightM)),
+  }).where(eq(walls.id, w.id));
+  redirect(`${href}?ok=1`);
+}
+
+/** 2단계. 추천 가격에서 조금 올리거나 내린다. */
+export async function setWallPrice(f: FormData) {
+  const user = await requireUser("OWNER");
+  const w = await ownWall(user.id, str(f, "wallId"));
+  if (!w) redirect("/owner");
+  const adj = Math.min(PRICE_ADJ_MAX, Math.max(-PRICE_ADJ_MAX, num(f, "adj")));
+  await db.update(walls).set({ priceAdj: Math.round(adj * 1000) / 1000 }).where(eq(walls.id, w.id));
+  redirect(`/owner/walls/${w.id}${f.get("ok") ? "?ok=1" : ""}`);
+}
+
+/** 3단계. 건물 정보와 조건을 채워 검토를 신청한다. */
+export async function submitWall(f: FormData) {
+  const user = await requireUser("OWNER");
+  const w = await ownWall(user.id, str(f, "wallId"));
+  if (!w || (w.status !== "DRAFT" && w.status !== "REJECTED")) redirect("/owner");
+  const href = `/owner/walls/${w.id}/register`;
+  const zoning = (str(f, "zoning") in ZONING ? str(f, "zoning") : "OTHER") as Zoning;
+  const floors = num(f, "floors");
+  const name = str(f, "name"), address = str(f, "address");
+  const lat = num(f, "lat"), lng = num(f, "lng");
+  if (!name || !address) fail(href, "건물 이름과 주소를 넣어주세요.");
+  if (!lat || !lng) fail(href, "지도를 눌러 건물 위치를 찍어주세요.");
+  if (!(floors >= 1)) fail(href, "층수를 넣어주세요.");
+  if (f.get("agree") !== "on") fail(href, "약관에 동의해주세요.");
+  await db.update(walls).set({
+    name, address, district: str(f, "district") || w.district, lat, lng, floors, zoning,
+    facing: str(f, "facing") || w.facing,
+    condCommercial: ZONING[zoning].commercial, condFloors: floors >= LEGAL.minFloor,
+    condNoRoofSign: f.get("condNoRoofSign") === "on", condNoViolation: f.get("condNoViolation") === "on", condConsent: f.get("condConsent") === "on",
+    categories: f.getAll("categories").map(String).join(","), dailyFootfall: ZONING[zoning].footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE,
+    status: "REVIEW", reviewNote: null,
+  }).where(eq(walls.id, w.id));
+  await notifyAdmins(`${name} 벽이 등록 검토를 기다려요.`, `/admin/walls/${w.id}`);
+  redirect(`/owner/walls/${w.id}/done`);
 }
 
 export async function ownerDecide(f: FormData) {
