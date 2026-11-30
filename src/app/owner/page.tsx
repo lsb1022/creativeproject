@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconCalendar, IconImage, IconUser } from "@/components/icons";
-import { Badge, LinkButton, Notice, PageHead } from "@/components/ui";
+import { Badge, LinkButton, Notice, PageHead, Empty } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { bookings, payouts, walls } from "@/db/schema";
@@ -51,7 +51,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
         </div>
         <div className="flex items-start gap-5 max-lg:flex-col max-lg:items-stretch">
           <div className="flex min-w-0 flex-1 flex-col gap-5">
-            {waiting.length === 0 && <div className="grid h-[470px] place-items-center max-lg:h-[200px] rounded-3xl bg-white text-[17px] text-mute">지금은 답할 광고 요청이 없어요.</div>}
+            {waiting.length === 0 && <Empty title="지금은 답할 광고 요청이 없어요" className="h-[470px] max-lg:h-[240px]">요청이 오면 알림으로 알려드려요. 벽을 더 등록하면 요청을 더 많이 받을 수 있어요.</Empty>}
             {waiting.map((b) => (
               <div key={b.id} className="flex h-[470px] gap-6 rounded-3xl bg-white p-6 max-md:h-auto max-md:flex-col max-md:gap-4 max-md:p-4 outline outline-[1.5px] -outline-offset-1 outline-[#b0c9f5]">
                 <div className="relative w-[340px] shrink-0 overflow-hidden rounded-2xl max-md:h-[62vw] max-md:w-full">

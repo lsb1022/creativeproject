@@ -13,7 +13,7 @@ export default async function HarmonyList() {
     <div>
       <PageHead title="어울림 심사" sub="채점표로 점수를 매기고, 낮으면 건물에 맞게 고친 시안을 함께 보내세요." />
       {list.length === 0 ? (
-        <Empty>심사할 광고가 없어요.</Empty>
+        <Empty title="심사할 광고가 없어요">새 신청이 들어오면 알림으로 알려드려요.</Empty>
       ) : (
         <ul className="space-y-3">
           {list.map((b) => (

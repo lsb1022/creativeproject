@@ -21,10 +21,10 @@ export function ExposureDialog({ footfall, footfallSource, viewRatePct, viewRate
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" /><path d="M8 7.2v4M8 4.8v.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         노출은 어떻게 계산하나요?
       </button>
-      <dialog ref={ref} className="m-auto w-[min(1100px,calc(100vw-48px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[28px] p-8 backdrop:bg-ink/60 max-sm:w-[calc(100vw-24px)] max-sm:p-5">
+      <dialog ref={ref} onClick={(e) => e.target === e.currentTarget && ref.current?.close()} className="m-auto w-[min(1100px,calc(100vw-48px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[28px] p-8 max-sm:w-[calc(100vw-24px)] max-sm:p-5">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-2xl font-bold max-sm:text-xl">노출은 이렇게 계산해요</h2>
-          <button type="button" aria-label="닫기" onClick={() => ref.current?.close()} className="grid size-11 place-items-center rounded-ctl bg-fill text-xl">×</button>
+          <button type="button" aria-label="닫기" onClick={() => ref.current?.close()} className="grid size-10 shrink-0 place-items-center rounded-full bg-fill text-body hover:bg-line"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg></button>
         </div>
         <div className="flex gap-3 max-md:flex-col max-md:gap-1.5">
           <Tile label="하루 보행량" value={`${footfall}명`} src={footfallSource} measured />

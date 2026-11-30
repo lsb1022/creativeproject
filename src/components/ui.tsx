@@ -114,8 +114,18 @@ export function Row({ label, children }: { label: string; children: ReactNode })
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-3xl bg-white px-6 py-14 text-center text-[17px] text-mute">{children}</div>;
+/** 비어 있는 상태. 무엇이 없는지(title)와 다음에 무엇을 하면 되는지(children, action)를 알려준다. */
+export function Empty({ title, children, action, icon, className }: { title?: string; children?: ReactNode; action?: ReactNode; icon?: ReactNode; className?: string }) {
+  return (
+    <div className={cx("flex flex-col items-center justify-center rounded-3xl bg-white px-6 py-14 text-center", className)}>
+      <span className="grid size-16 place-items-center rounded-full bg-bg text-mute">
+        {icon ?? <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4.5" y="6.5" width="19" height="16" rx="3.5" stroke="currentColor" strokeWidth="1.8" /><path d="M4.5 15h5.2l1.3 2.5h6l1.3-2.5h5.2" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>}
+      </span>
+      {title && <p className="mt-4 text-[18px] font-bold text-ink">{title}</p>}
+      {children && <p className={cx("max-w-[420px] text-[15px] leading-snug text-sub2", title ? "mt-1.5" : "mt-4 text-[16px] font-medium text-sub")}>{children}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
 }
 
 export function Notice({ tone = "blue", children }: { tone?: Tone; children: ReactNode }) {

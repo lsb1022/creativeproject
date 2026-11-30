@@ -14,7 +14,7 @@ export default async function WallsPage() {
     <div>
       <PageHead title="벽 탐색" sub="허가 조건을 채운 벽만 보여요." />
       {list.length === 0 ? (
-        <Empty>등록된 벽이 아직 없어요.</Empty>
+        <Empty title="등록된 벽이 아직 없어요">허가 조건을 채운 벽이 등록되면 여기에 보여요.</Empty>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_520px]">
           <ul className="space-y-3">

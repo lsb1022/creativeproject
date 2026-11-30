@@ -18,7 +18,7 @@ export default async function InstallPage({ searchParams }: PageProps<"/admin/in
       <PageHead title={list.length ? `설치 진행 ${list.length}건` : "설치 진행"} sub="허가가 나면 등록된 옥외광고사업자를 배정하고, 설치와 철거를 확인해요." />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
       {list.length === 0 ? (
-        <Empty>진행 중인 광고가 없어요.</Empty>
+        <Empty title="진행 중인 광고가 없어요">건물주가 승인한 광고가 여기에 올라와요.</Empty>
       ) : (
         <ul className="flex flex-col gap-3">
           {list.map((b) => {

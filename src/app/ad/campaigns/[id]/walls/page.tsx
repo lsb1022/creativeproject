@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExposureDialog } from "@/components/ExposureDialog";
 import { IconArrowRight, IconPin } from "@/components/icons";
-import { Badge, LinkButton, PageHead, Stat, Stepper } from "@/components/ui";
+import { Badge, LinkButton, PageHead, Stat, Stepper, Empty } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
@@ -63,7 +63,7 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
         </div>
         {outside && <div className="rounded-xl bg-warn-weak px-4 py-3 text-[15px] font-medium text-[#c96a00]">그린 범위 안에는 아직 등록된 벽이 없어서, 다른 동네의 벽을 보여드려요.</div>}
         {top.length === 0 ? (
-          <div className="grid h-[506px] place-items-center max-lg:h-[240px] rounded-3xl bg-white text-[17px] text-mute">조건에 맞는 벽이 아직 없어요.</div>
+          <Empty title="조건에 맞는 벽이 아직 없어요" className="h-[506px] max-lg:h-[280px]" action={<LinkButton href={`/ad/campaigns/${c.id}`} kind="weak">조건 바꾸기</LinkButton>}>기간이나 예산, 동네 범위를 넓히면 더 많은 벽을 볼 수 있어요.</Empty>
         ) : (
           <div className="grid grid-cols-3 items-start gap-6 max-lg:grid-cols-2 max-lg:gap-4 max-md:grid-cols-1">
             {top.map((o, i) => (

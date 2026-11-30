@@ -1,3 +1,4 @@
+import { payLogos } from "@/lib/renders";
 import { after } from "next/server";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { previewsFor } from "@/lib/render-ai";
@@ -76,7 +77,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
             </div>
           </div>
           <div className="mt-auto flex flex-col gap-2.5 max-lg:mt-4">
-            <PayMethods />
+            <PayMethods logos={payLogos()} />
             <Button block disabled={taken}>{taken ? "그 기간에는 이미 광고가 있어요" : "신청하기"}</Button>
             <p className="text-center text-[14px] leading-snug text-sub2">{fmtLong(addDays(c.startDate, -14))}까지 취소하면 전액 돌려드려요. 지금은 테스트 결제예요</p>
           </div>

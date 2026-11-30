@@ -1,3 +1,4 @@
+import { IconBell } from "@/components/icons";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { markAllRead } from "@/app/actions";
@@ -14,7 +15,7 @@ export default async function NotificationsPage() {
     <div className="mx-auto max-w-[720px]">
       <PageHead title="알림" right={list.some((n) => !n.read) ? <form action={markAllRead}><Button kind="ghost" size="sm">모두 읽음</Button></form> : undefined} />
       {list.length === 0 ? (
-        <Empty>아직 알림이 없어요.</Empty>
+        <Empty title="아직 알림이 없어요" icon={<IconBell size={26} />}>신청, 심사, 승인 소식이 여기에 쌓여요.</Empty>
       ) : (
         <ul className="space-y-2">
           {list.map((n) => (

@@ -2,7 +2,7 @@ import { renderFor } from "@/lib/renders";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { IconChevronRight, IconImage } from "@/components/icons";
-import { Badge, LinkButton, PageHead } from "@/components/ui";
+import { Badge, LinkButton, PageHead, Empty } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns } from "@/db/schema";
@@ -45,7 +45,7 @@ export default async function AdHome() {
               <IconChevronRight size={24} className="text-mute max-sm:hidden" />
             </Link>
           ))}
-          {active.length + drafts.length === 0 && <div className="grid h-[120px] place-items-center rounded-[20px] bg-white text-[17px] text-mute">진행 중인 광고가 없어요.</div>}
+          {active.length + drafts.length === 0 && <Empty title="진행 중인 광고가 없어요" className="!py-10">광고 파일을 올리면 잘 보이고 잘 어울리는 벽을 찾아드려요.</Empty>}
           {past.length > 0 && <h2 className="text-[18px] font-bold text-sub">지난 광고</h2>}
           {past.map((r) => item(r, true))}
         </div>

@@ -55,7 +55,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/owner/re
               </div>
             </div>
             {list.length === 0 ? (
-              <p className="py-12 text-center text-[16px] text-mute">아직 입금 내역이 없어요.</p>
+              <Empty title="아직 입금 내역이 없어요" className="!py-10">광고가 끝나고 철거를 확인하면 여기에 쌓여요.</Empty>
             ) : (
               [...groups.entries()].map(([m, items]) => (
                 <div key={m}>
@@ -115,7 +115,6 @@ export default async function RevenuePage({ searchParams }: PageProps<"/owner/re
           </Card>
         </div>
       </div>
-      {all.length === 0 && <div className="mt-6"><Empty>광고가 끝나면 여기에 입금 내역이 쌓여요.</Empty></div>}
     </div>
   );
 }

@@ -45,26 +45,26 @@ async function main() {
     {
       ownerId: owner.id, name: "홍대입구역 앞 4층 상가", address: "서울 마포구 양화로 일대", district: "홍대입구역",
       lat: 37.5568, lng: 126.9237, photo: "/walls/hongdae-main.jpg", floors: 4, wallWidthM: 13, wallHeightM: 15,
-      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 7.5, zoneHeightM: 8,
-      quad: [[0.575, 0.252], [0.798, 0.327], [0.798, 0.663], [0.575, 0.646]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      facing: "큰길 횡단보도에서 잘 보여요", zoning: "GENERAL" as const, zoneWidthM: 9, zoneHeightM: 10.5,
+      quad: [[0.57, 0.22], [0.835, 0.335], [0.835, 0.74], [0.57, 0.72]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
     {
       ownerId: owner.id, name: "홍대입구역 교차로 건물", address: "서울 마포구 홍익로 일대", district: "홍대입구역",
       lat: 37.5559, lng: 126.9226, photo: "/walls/hongdae-cross.jpg", floors: 9, wallWidthM: 11, wallHeightM: 30,
-      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 7, zoneHeightM: 14,
-      quad: [[0.508, 0.075], [0.628, 0.127], [0.628, 0.484], [0.508, 0.469]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
+      facing: "역 출구 앞 횡단보도에서 정면으로 보여요", zoning: "CENTRAL" as const, zoneWidthM: 9.5, zoneHeightM: 17,
+      quad: [[0.505, 0.06], [0.675, 0.12], [0.675, 0.58], [0.505, 0.56]] as [number, number][], categories: "패션, 뷰티,IT, 서비스",
     },
     {
       ownerId: owner2.id, name: "연남동 골목 벽돌 건물", address: "서울 마포구 동교로 일대", district: "연남동",
       lat: 37.5625, lng: 126.9258, photo: "/walls/yeonnam-brick.jpg", floors: 4, wallWidthM: 9, wallHeightM: 14,
-      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 6, zoneHeightM: 6.5,
-      quad: [[0.757, 0.046], [0.956, 0.099], [0.956, 0.482], [0.757, 0.473]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
+      facing: "골목 모퉁이에서 잘 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 8, zoneHeightM: 7,
+      quad: [[0.71, 0.02], [0.985, 0.09], [0.985, 0.5], [0.71, 0.49]] as [number, number][], categories: "식음료,생활, 리빙,문화, 전시",
     },
     {
       ownerId: owner2.id, name: "합정역 콘크리트 건물", address: "서울 마포구 독막로 일대", district: "합정역",
       lat: 37.5496, lng: 126.9139, photo: "/walls/hapjeong-concrete.jpg", floors: 5, wallWidthM: 11, wallHeightM: 19,
-      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 7, zoneHeightM: 12,
-      quad: [[0.545, 0.088], [0.704, 0.182], [0.704, 0.589], [0.545, 0.567]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
+      facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 8, zoneHeightM: 14,
+      quad: [[0.53, 0.07], [0.715, 0.17], [0.715, 0.7], [0.53, 0.68]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
   ];
 

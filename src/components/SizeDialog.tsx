@@ -29,10 +29,10 @@ export function SizeDialog({ tiers, current, customWidthM, fileUrl, aspect, maxA
   return (
     <>
       <button type="button" onClick={() => ref.current?.showModal()} className="flex h-11 items-center gap-1.5 rounded-[10px] border border-line bg-white px-3.5 text-[14px] font-bold text-body"><IconPencil size={16} />크기 바꾸기</button>
-      <dialog ref={ref} className="m-auto w-[min(900px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[32px] p-8 backdrop:bg-ink/60 max-sm:p-5">
+      <dialog ref={ref} onClick={(e) => e.target === e.currentTarget && ref.current?.close()} className="m-auto w-[min(900px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[28px] p-7 max-sm:p-5">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-[26px] font-bold max-sm:text-[22px]">광고 크기</h2>
-          <button type="button" aria-label="닫기" onClick={() => ref.current?.close()} className="grid size-11 place-items-center rounded-xl bg-fill text-xl">×</button>
+          <button type="button" aria-label="닫기" onClick={() => ref.current?.close()} className="grid size-10 shrink-0 place-items-center rounded-full bg-fill text-body hover:bg-line"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg></button>
         </div>
         <div className="flex gap-3 max-sm:flex-col">
           {tiers.map((t) => (

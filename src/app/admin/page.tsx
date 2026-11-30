@@ -14,7 +14,7 @@ export default async function AdminWalls() {
     <div>
       <PageHead title="벽 검토" sub="조건을 확인하고 광고 구역을 잡아주세요." />
       {sorted.length === 0 ? (
-        <Empty>등록된 벽이 없어요.</Empty>
+        <Empty title="검토할 벽이 없어요">건물주가 벽을 등록하면 여기에 올라와요.</Empty>
       ) : (
         <ul className="space-y-3">
           {sorted.map((w) => (
