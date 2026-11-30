@@ -15,7 +15,7 @@ import { paymentProvider } from "@/lib/payment";
 import { analyzeWall, composeOnWall, loadImage, reviseToWall, scoreHarmony, type AiReview } from "@/lib/ai";
 import { adCorners } from "@/lib/geometry";
 import { saveBuffer, saveImage } from "@/lib/storage";
-import { renderOnWall } from "@/lib/render-ai";
+import { previewsFor, renderOnWall } from "@/lib/render-ai";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k) ?? 0);
@@ -175,7 +175,9 @@ export async function createBooking(f: FormData) {
     .returning();
   await db.insert(payments).values({ bookingId: b.id, amount: q.total, method, status: "PAID", provider: paid.provider, providerRef: paid.ref });
   // 어울림 초안 채점과 "걸린 모습" 사진 만들기를 같이 돌린다
-  const [aiReview, renderUrl] = await Promise.all([draftReview(b, wall, true), renderOnWall(wall, b)]);
+  // 가운데 자리로 이미 그려 둔 미리보기가 있으면 그대로 쓰고, 없으면 지금 그린다
+  const ready = b.posU === 0.5 && b.posV === 0.5 ? (await previewsFor([{ wall, ad: b }], false)).done.get(wall.id) : undefined;
+  const [aiReview, renderUrl] = await Promise.all([draftReview(b, wall, true), ready ?? renderOnWall(wall, b)]);
   await db.update(bookings).set({ aiReview, renderUrl }).where(eq(bookings.id, b.id));
   await notifyAdmins(`${campaign.brand} 광고가 ${wall.name}에 신청됐어요. 어울림 심사가 필요해요.`, `/admin/harmony/${b.id}`);
   redirect(`/ad/bookings/${b.id}?done=1`);

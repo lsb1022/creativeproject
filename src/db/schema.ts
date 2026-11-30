@@ -166,6 +166,13 @@ export const payouts = sqliteTable("payouts", {
   createdAt: createdAt(),
 });
 
+/** 신청 전 미리보기용 "걸린 모습" 사진. 벽, 광고 파일, 크기가 같으면 다시 만들지 않는다. url 이 비어 있으면 만드는 중이다. */
+export const previews = sqliteTable("previews", {
+  key: text("key").primaryKey(),
+  url: text("url"),
+  createdAt: createdAt(),
+});
+
 export const notifications = sqliteTable("notifications", {
   id: id(),
   userId: text("user_id").notNull().references(() => users.id),

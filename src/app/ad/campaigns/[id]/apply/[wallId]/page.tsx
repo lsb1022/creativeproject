@@ -1,3 +1,6 @@
+import { after } from "next/server";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { previewsFor } from "@/lib/render-ai";
 import { renderFor } from "@/lib/renders";
 import { Pending } from "@/components/Pending";
 import { and, eq } from "drizzle-orm";
@@ -25,6 +28,9 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
   const o = offer(c, w);
   const pos = (v: unknown) => { const n = Number(v); return typeof v === "string" && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5; };
   const posU = pos(sp.posU), posV = pos(sp.posV);
+  const centered = posU === 0.5 && posV === 0.5;
+  const pv = await previewsFor(centered && !renderFor(w.photoUrl, c.fileName) ? [{ wall: w, ad: { fileUrl: c.fileUrl, adWidthM: o.size.widthM, adHeightM: o.size.heightM } }] : []);
+  after(() => pv.start());
   const info: [string, string][] = [
     ["위치", w.name],
     ["크기", `${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`],
@@ -37,13 +43,14 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
       <Pending title="신청하고 있어요" sub="1분쯤 걸려요." steps={["결제 확인", "어울림 살펴보기", "벽에 걸린 모습 그리기"]} />
       <input type="hidden" name="campaignId" value={c.id} />
       <input type="hidden" name="wallId" value={w.id} />
+      {pv.pending.size > 0 && <AutoRefresh />}
       <input type="hidden" name="posU" value={posU} />
       <input type="hidden" name="posV" value={posV} />
       <PageHead title="비용을 확인해주세요." sub="금액을 확인하고 신청하기를 누르세요." back={`/ad/campaigns/${c.id}/walls/${w.id}`} right={<Stepper steps={AD_STEPS} current={4} />} />
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
       <div className="flex gap-6 max-lg:flex-col">
         <Card className="flex h-[640px] min-w-0 flex-1 flex-col gap-3.5 max-lg:h-auto max-lg:flex-none">
-          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} posU={posU} posV={posV} renderUrl={posU === 0.5 && posV === 0.5 ? renderFor(w.photoUrl, c.fileName) : null} className="!aspect-auto h-[380px] shrink-0 rounded-2xl max-lg:h-[62vw] max-lg:min-h-[240px]" />
+          <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} posU={posU} posV={posV} renderUrl={posU === 0.5 && posV === 0.5 ? renderFor(w.photoUrl, c.fileName) ?? pv.done.get(w.id) : null} className="!aspect-auto h-[380px] shrink-0 rounded-2xl max-lg:h-[62vw] max-lg:min-h-[240px]" />
           {info.map(([k, v]) => (
             <div key={k} className="flex h-9 items-center justify-between">
               <span className="shrink-0 text-[17px] font-medium text-sub max-sm:text-[15px]">{k}</span>

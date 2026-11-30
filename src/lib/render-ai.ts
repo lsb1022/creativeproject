@@ -102,3 +102,44 @@ export async function fillRender(bookingId: string) {
   if (url) await db.update(bookings).set({ renderUrl: url }).where(eq(bookings.id, bookingId));
   else queued.delete(bookingId);
 }
+
+/* ───────── 신청 전 미리보기 ───────── */
+
+type Sized = { fileUrl: string; adWidthM: number; adHeightM: number };
+const previewKey = (wallId: string, b: Sized) => `${wallId}|${b.fileUrl}|${b.adWidthM}x${b.adHeightM}`;
+const failed = new Set<string>();
+
+/**
+ * 벽 여러 곳에 이 광고가 걸린 모습(가운데 자리)을 찾아 준다.
+ * done 은 다 만든 사진, pending 은 만드는 중이다. 아직 시작하지 않은 것은 start 로 돌려주니 after() 안에서 불러 만든다.
+ */
+export async function previewsFor(items: { wall: Wall & { id: string }; ad: Sized }[], create = true) {
+  const { db } = await import("@/db");
+  const { previews } = await import("@/db/schema");
+  const { eq, inArray } = await import("drizzle-orm");
+  const keys = items.map((i) => previewKey(i.wall.id, i.ad));
+  const rows = keys.length ? await db.query.previews.findMany({ where: inArray(previews.key, keys) }) : [];
+  const done = new Map<string, string>(), pending = new Set<string>();
+  const todo: (() => Promise<void>)[] = [];
+  for (const [n, item] of items.entries()) {
+    const key = keys[n], row = rows.find((r) => r.key === key);
+    // 10분 넘게 "만드는 중"이면 서버가 중간에 꺼진 것이므로 다시 만든다
+    const stale = row && !row.url && Date.now() - row.createdAt.getTime() > 10 * 60_000;
+    if (row?.url) done.set(item.wall.id, row.url);
+    else if (row && !stale) pending.add(item.wall.id);
+    else if (create && renderEnabled() && !failed.has(key)) {
+      if (stale) await db.delete(previews).where(eq(previews.key, key));
+      await db.insert(previews).values({ key }).onConflictDoNothing();
+      pending.add(item.wall.id);
+      todo.push(async () => {
+        const url = await renderOnWall(item.wall, { ...item.ad, posU: 0.5, posV: 0.5 });
+        if (url) await db.update(previews).set({ url }).where(eq(previews.key, key));
+        else {
+          failed.add(key);
+          await db.delete(previews).where(eq(previews.key, key));
+        }
+      });
+    }
+  }
+  return { done, pending, start: () => Promise.all(todo.map((t) => t())) };
+}

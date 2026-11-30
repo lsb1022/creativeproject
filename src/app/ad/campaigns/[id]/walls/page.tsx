@@ -1,3 +1,6 @@
+import { after } from "next/server";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { previewsFor } from "@/lib/render-ai";
 import { renderFor } from "@/lib/renders";
 import { and, eq } from "drizzle-orm";
 import Link from "next/link";
@@ -34,23 +37,18 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
   const inBudget = offers.filter((o) => !o.overBudget);
   const top = rank(inBudget.length ? inBudget : offers, purpose).slice(0, 3);
   const best = top[0];
+  // 샘플로 미리 만들어 둔 사진이 없으면, 이 광고가 걸린 모습을 뒤에서 그린다
+  const need = top.filter((o) => !renderFor(o.wall.photoUrl, c.fileName));
+  const pv = await previewsFor(need.map((o) => ({ wall: o.wall, ad: { fileUrl: c.fileUrl, adWidthM: o.size.widthM, adHeightM: o.size.heightM } })));
+  after(() => pv.start());
 
   return (
     <div>
       <div className="fixed inset-0 -z-10 bg-fill" />
+      {pv.pending.size > 0 && <AutoRefresh />}
       <PageHead title={`잘 보이고 잘 어울리는 벽 ${top.length}곳`} sub="벽을 눌러 자세히 보고, 마음에 들면 신청하세요." back={`/ad/campaigns/${c.id}`} right={<Stepper steps={AD_STEPS} current={2} />} />
       <div className="flex flex-col gap-4">
         <div className="flex h-[42px] items-center gap-2.5 max-lg:h-auto max-lg:flex-wrap">
-          <div className="flex h-[42px] items-center gap-3 rounded-full border border-line bg-white pl-2 pr-4 text-[14px] font-medium text-body max-sm:h-auto max-sm:min-h-[42px] max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1 max-sm:rounded-2xl max-sm:py-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.fileUrl} alt="" className="h-7 w-5 rounded-[3px] object-cover" />
-            <span>{TIERS[c.sizeTier].label} {c.district} 주변</span>
-            <span className="h-3 w-px bg-line" />
-            <span>{fmtRange(c.startDate, addDays(c.startDate, c.weeks * 7 - 1))}</span>
-            <span className="h-3 w-px bg-line" />
-            <span>{manwon(c.budget)} 이내</span>
-            <Link href={`/ad/campaigns/${c.id}`} className="pl-1 text-sub2 underline underline-offset-2">바꾸기</Link>
-          </div>
           <div className="flex h-[41px] gap-0.5 rounded-xl bg-line p-1 text-[14px]">
             {PURPOSES.map((p) => (
               <Link key={p.key} href={`?purpose=${p.key}`} scroll={false} className={`flex items-center rounded-[9px] px-3.5 ${p.key === purpose ? "bg-white font-bold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.1)]" : "font-medium text-sub2"}`}>{p.label}</Link>
@@ -66,7 +64,8 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
             {top.map((o, i) => (
               <div key={o.wall.id} className={`flex flex-col gap-3.5 rounded-3xl bg-white p-5 ${i === 0 ? "outline outline-[1.5px] outline-[#b0c9f5]" : ""}`}>
                 <div className="relative overflow-hidden rounded-2xl">
-                  <WallPreview photoUrl={o.wall.photoUrl} photoW={o.wall.photoW} photoH={o.wall.photoH} quad={o.wall.adQuad} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} renderUrl={renderFor(o.wall.photoUrl, c.fileName)} className="!aspect-auto h-60" />
+                  <WallPreview photoUrl={o.wall.photoUrl} photoW={o.wall.photoW} photoH={o.wall.photoH} quad={o.wall.adQuad} adUrl={pv.pending.has(o.wall.id) ? undefined : c.fileUrl} fracW={o.fracW} fracH={o.fracH} showZone={pv.pending.has(o.wall.id)} renderUrl={renderFor(o.wall.photoUrl, c.fileName) ?? pv.done.get(o.wall.id)} className="!aspect-auto h-60" />
+                  {pv.pending.has(o.wall.id) && <div className="absolute inset-x-0 bottom-3 flex justify-center"><span className="flex h-9 items-center gap-2 rounded-full bg-ink/85 px-3.5 text-[13px] font-bold text-white"><span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />걸린 모습을 그리는 중</span></div>}
                   {i === 0 && <div className="absolute left-3 top-3"><Badge tone="solid">가장 잘 맞아요</Badge></div>}
                 </div>
                 <div>
