@@ -29,7 +29,8 @@ async function main() {
   }
   for (const t of [s.notifications, s.payouts, s.payments, s.harmonyReviews, s.bookings, s.campaigns, s.walls, s.users]) await db.delete(t);
 
-  const passwordHash = await bcrypt.hash("wallit1234", 10);
+  // 예시 계정 비밀번호. 배포할 때는 SEED_PASSWORD 로 바꿔 둔다 (운영자 계정도 이 비밀번호를 쓴다)
+  const passwordHash = await bcrypt.hash(process.env.SEED_PASSWORD || "wallit1234", 10);
   const [advertiser, owner, owner2, admin] = await db
     .insert(s.users)
     .values([
