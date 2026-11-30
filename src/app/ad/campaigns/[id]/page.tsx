@@ -50,7 +50,7 @@ export default async function ConditionsPage({ params, searchParams }: PageProps
             <SizeDialog tiers={tiers.map((k) => ({ key: k, label: TIERS[k].label, ...tierSize(k, c.fileW, c.fileH) }))} current={tier} customWidthM={customArea ? size.widthM : null} fileUrl={c.fileUrl} aspect={c.fileW / c.fileH} maxAreaM2={LEGAL.maxAreaM2} />
           </div>
         </Card>
-        <Card className="relative flex min-h-[640px] flex-1 flex-col gap-[18px] max-lg:min-h-[560px]">
+        <Card className="relative flex min-h-[640px] min-w-0 flex-1 flex-col gap-[18px] max-lg:min-h-[560px]">
           <ConditionFields centers={DISTRICT_CENTER} points={listed.map((w) => ({ id: w.id, lat: w.lat, lng: w.lng, label: w.name }))} area={c.areaLat && c.areaLng && c.areaRadiusM ? { lat: c.areaLat, lng: c.areaLng, radiusM: c.areaRadiusM } : null} district={c.district} startDate={iso(c.startDate)} minDate={iso(addDays(new Date(), 21))} weeks={c.weeks} budget={Math.round(c.budget / 10_000)} locationLine={c.locationLine} qrUrl={c.qrUrl} />
           <div className="mt-auto flex h-[62px] items-center gap-2.5 rounded-2xl bg-brand-weak px-5 text-brand-strong">
             <IconPin size={20} />
