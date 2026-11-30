@@ -16,6 +16,9 @@ const dist = (a: [number, number], b: [number, number]) => {
   return 6_371_000 * 2 * Math.asin(Math.sqrt(h));
 };
 const HEAT = ["#ffd46b", "#ff9f43", "#f04452"];
+let footfall: Promise<[number, number, number][]> | null = null;
+/** [위도, 경도, 하루 보행량] 9,850지점. 출처: 서울시 유동인구 조사 (서울 열린데이터광장 OA-21704, OA-21707) */
+const footfallPoints = () => (footfall ??= fetch("/data/footfall.json").then((r) => r.json()).catch(() => []));
 
 /** 카카오 지도 위에 벽(점), 가격표, 유동인구, 끌어서 그린 범위를 그린다 */
 function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected, priced, onSelect, onDraw, onDrawEnd, className }: {
@@ -66,20 +69,29 @@ function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected,
     });
   }, [walls, selected, priced, kakao]);
 
-  // 유동인구: 벽 앞 하루 보행량이 많을수록 넓고 붉게
+  // 유동인구: 서울시 유동인구 조사 지점별 하루(07–21시) 보행량. 화면에 보이는 지점만 그린다
   useEffect(() => {
     const m = map.current; if (!m) return;
-    layer.current.heat.forEach((o) => o.setMap(null)); layer.current.heat = [];
+    const clear = () => { layer.current.heat.forEach((o) => o.setMap(null)); layer.current.heat = []; };
+    clear();
     if (!heat) return;
-    const top = Math.max(1, ...walls.map((w) => w.footfall));
-    for (const w of walls) {
-      const k = w.footfall / top, c = new kakao.maps.LatLng(w.lat, w.lng);
-      [[1, 0], [0.62, 1], [0.32, 2]].forEach(([s, i]) => {
-        if (i === 2 && k < 0.6) return;
-        layer.current.heat.push(new kakao.maps.Circle({ map: m, center: c, radius: (120 + 260 * k) * s, strokeWeight: 0, fillColor: HEAT[i === 2 ? 2 : i === 1 ? (k > 0.5 ? 1 : 0) : 0], fillOpacity: 0.16 + 0.1 * i, zIndex: 1 }));
-      });
-    }
-  }, [walls, heat, kakao]);
+    let pts: [number, number, number][] = [], off = false;
+    const draw = () => {
+      if (off) return;
+      clear();
+      const bd = m.getBounds(), sw = bd.getSouthWest(), ne = bd.getNorthEast(), grow = Math.pow(1.7, Math.max(0, m.getLevel() - 4));
+      const floor = m.getLevel() >= 7 ? 4000 : 1500;
+      const seen = pts.filter((p) => p[2] >= floor && p[0] > sw.getLat() && p[0] < ne.getLat() && p[1] > sw.getLng() && p[1] < ne.getLng()).sort((x, y) => y[2] - x[2]).slice(0, 500);
+      for (const [lat, lng, n] of seen) {
+        const i = n >= 10000 ? 2 : n >= 4000 ? 1 : 0, c = new kakao.maps.LatLng(lat, lng);
+        if (i === 2) layer.current.heat.push(new kakao.maps.Circle({ map: m, center: c, radius: 110 * grow, strokeWeight: 0, fillColor: HEAT[1], fillOpacity: 0.16, zIndex: 1 }));
+        layer.current.heat.push(new kakao.maps.Circle({ map: m, center: c, radius: [38, 52, 62][i] * grow, strokeWeight: 0, fillColor: HEAT[i], fillOpacity: [0.3, 0.34, 0.4][i], zIndex: 1 }));
+      }
+    };
+    footfallPoints().then((p) => { pts = p; draw(); });
+    kakao.maps.event.addListener(m, "idle", draw);
+    return () => { off = true; kakao.maps.event.removeListener(m, "idle", draw); };
+  }, [heat, kakao]);
 
   // 그린 범위와 바깥 고리(500m, 1km)
   useEffect(() => {
@@ -115,8 +127,8 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
   );
 }
 const Legend = () => (
-  <div className="flex h-9 items-center gap-2 rounded-full bg-white px-3.5 text-[12px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.14)]" title="벽 앞 하루 보행량 (서울시 유동인구 조사 2012, 용도지역 평일 평균)">
-    <span className="text-sub">적음</span><span className="h-1.5 w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${HEAT.join(",")})` }} /><span className="font-bold text-danger">많음</span>
+  <div className="flex h-9 items-center gap-2 rounded-full bg-white px-3.5 text-[12px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.14)]" title="지점별 하루 보행량, 07–21시 (서울시 유동인구 조사)">
+    <span className="text-sub">하루 1,500명</span><span className="h-1.5 w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${HEAT.join(",")})` }} /><span className="font-bold text-danger">1만 명</span>
   </div>
 );
 
