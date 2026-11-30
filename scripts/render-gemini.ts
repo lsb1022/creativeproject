@@ -16,8 +16,8 @@ const MODEL = process.env.GEMINI_IMAGE_MODEL ?? "gemini-nano-banana-2.1";
 const PUB = path.join(process.cwd(), "public");
 // 미리 만들어 둘 조합. 벽 사진 이름 → 광고 파일 이름들
 const PAIRS: Record<string, string[]> = {
-  "hongdae-main": ["haeum-winter"], "hongdae-cross": ["haeum-winter", "moru-coffee"], "yeonnam-brick": ["haeum-winter", "mare-summer"],
-  "hapjeong-concrete": ["haeum-winter", "pado-sneakers"], "sangsu-white": ["haeum-winter", "dalbit-bakery", "soom-earbuds"], "mangwon-tile": ["haeum-winter", "ganda-quick", "onda-pilates"],
+  "hongdae-main": ["nescafe"], "hongdae-cross": ["nescafe", "sony"], "yeonnam-brick": ["nescafe", "cool-sale"],
+  "hapjeong-concrete": ["nescafe", "parship"], "sangsu-white": ["nescafe", "foodography"], "mangwon-tile": ["nescafe", "dhl"],
 };
 const PROMPT = `The first image is a real street photo on which a flat mockup of an advertisement has been pasted to show exactly where and how large the ad should be. The second image is the ad artwork itself.
 

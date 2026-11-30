@@ -135,15 +135,15 @@ async function main() {
     categories: "식음료", dailyFootfall: ZONING.NEIGHBORHOOD.footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "REVIEW",
   });
 
-  // 예시 광고. 브랜드는 모두 지어낸 것이고 시안은 scripts/gen-samples.ts 로 만들었다
+  // 예시 광고. 받은 광고 파일 여섯 장을 그대로 쓴다
   const start = addDays(new Date(new Date().toDateString()), 49);
   const AD_SEEDS = [
-    ["haeum-winter", "HAEUM", "패션, 뷰티", "홍대입구역", "홍대입구역 3번 출구, 도보 3분", "https://haeum.kr/map"],
-    ["moru-coffee", "MORU", "식음료", "홍대입구역", "", ""],
-    ["pado-sneakers", "PADO", "패션, 뷰티", "합정역", "", ""],
-    ["mare-summer", "MARE", "패션, 뷰티", "연남동", "", ""],
-    ["dalbit-bakery", "달빛제과", "식음료", "상수동", "상수역 1번 출구 앞", ""],
-    ["ganda-quick", "GANDA", "생활, 리빙", "합정역", "", ""],
+    ["nescafe", "NESCAFÉ", "식음료", "홍대입구역", "", ""],
+    ["sony", "SONY", "IT, 서비스", "홍대입구역", "", ""],
+    ["parship", "PARSHIP", "IT, 서비스", "합정역", "", ""],
+    ["cool-sale", "쿨한세일", "패션, 뷰티", "연남동", "", ""],
+    ["foodography", "FOODOGRAPHY", "문화, 전시", "상수동", "", ""],
+    ["dhl", "DHL", "생활, 리빙", "합정역", "", ""],
   ] as const;
   const made: s.Campaign[] = [];
   for (const [key, brand, category, district, locationLine, qrUrl] of AD_SEEDS) {
@@ -154,7 +154,7 @@ async function main() {
     }).returning();
     made.push(c);
   }
-  const [haeum, moru, pado, mare, dalbit, ganda] = made;
+  const [nescafe, sony, parship, cool, foodo, dhl] = made;
 
   async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number; renderUrl?: string } = {}) {
     const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
@@ -175,11 +175,11 @@ async function main() {
 
   const today = new Date(new Date().toDateString());
   const review = async (id: string, n: [number, number, number, number, number], total: number) => { await db.insert(s.harmonyReviews).values({ bookingId: id, reviewer: admin.name, color: n[0], scale: n[1], alignment: n[2], density: n[3], context: n[4], total, required: true }); };
-  const b1 = await book(haeum, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/renders/hongdae-main__haeum-winter.jpg" });
+  const b1 = await book(nescafe, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/renders/hongdae-main__nescafe.jpg" });
   await review(b1.id, [5, 4, 5, 5, 4], 92);
-  await book(pado, walls[3], "HARMONY_REVIEW", { renderUrl: "/renders/hapjeong-concrete__pado-sneakers.jpg" });
+  await book(parship, walls[3], "HARMONY_REVIEW", { renderUrl: "/renders/hapjeong-concrete__parship.jpg" });
   // 광고 중인 것 셋
-  const live: [s.Campaign, number, string, number, number][] = [[moru, 1, "hongdae-cross__moru-coffee", -10, 88], [dalbit, 4, "sangsu-white__dalbit-bakery", -5, 90], [ganda, 5, "mangwon-tile__ganda-quick", -17, 86]];
+  const live: [s.Campaign, number, string, number, number][] = [[sony, 1, "hongdae-cross__sony", -10, 88], [foodo, 4, "sangsu-white__foodography", -5, 90], [dhl, 5, "mangwon-tile__dhl", -17, 86]];
   let b3 = b1;
   for (const [c, wi, r, d, score] of live) {
     const b = await book(c, walls[wi], "LIVE", { startDate: addDays(today, d), harmonyScore: score, renderUrl: `/renders/${r}.jpg` });
@@ -189,14 +189,14 @@ async function main() {
     if (wi === 1) b3 = b;
   }
   // 끝난 광고: 6주 전에 시작해 2주 전에 끝났고, 철거와 정산까지 마쳤다
-  const b4 = await book(mare, walls[2], "ENDED", { startDate: addDays(today, -42), harmonyScore: 84, renderUrl: "/renders/yeonnam-brick__mare-summer.jpg" });
+  const b4 = await book(cool, walls[2], "ENDED", { startDate: addDays(today, -42), harmonyScore: 84, renderUrl: "/renders/yeonnam-brick__cool-sale.jpg" });
   await review(b4.id, [4, 4, 4, 5, 4], 84);
   await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b4.id));
   await db.insert(s.payouts).values({ bookingId: b4.id, ownerId: walls[2].ownerId, amount: b4.spaceFee, status: "PAID", dueDate: addDays(b4.endDate, 7) });
 
   await db.insert(s.notifications).values([
-    { userId: owner.id, text: "HAEUM 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
-    { userId: advertiser.id, text: "홍대입구역 교차로 건물에서 MORU 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
+    { userId: owner.id, text: "NESCAFÉ 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
+    { userId: advertiser.id, text: "홍대입구역 교차로 건물에서 SONY 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
   ]);
   console.log("seeded: users 4, walls 12, campaigns 6, bookings 6");
 }

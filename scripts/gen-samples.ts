@@ -1,5 +1,5 @@
 /**
- * 예시 광고 시안과 예시 건물 사진을 Gemini 로 만든다. 브랜드는 모두 지어낸 것이다.
+ * 예시 건물 사진을 Gemini 로 만든다.
  * 쓰는 법: npx tsx --env-file=.env scripts/gen-samples.ts [ads|walls] [이름 일부]
  */
 import { writeFile } from "node:fs/promises";
@@ -8,17 +8,8 @@ import sharp from "sharp";
 
 const MODEL = process.env.GEMINI_IMAGE_MODEL ?? "gemini-nano-banana-2.1";
 const PUB = path.join(process.cwd(), "public");
-const AD = (body: string) => `Design one finished print advertisement, as flat full-bleed artwork only (no mockup, no frame, no border, no wall, no hands, no drop shadow around it). Art-directed like an award-winning agency campaign: one strong idea, a single hero subject, generous empty space, a restrained palette, crisp studio photography. All brands are fictional. Render the text exactly as written, correctly spelled, and add no other text, no QR code, no website, no phone number.\n${body}`;
-export const ADS: { key: string; ratio: "2:3" | "3:2"; prompt: string }[] = [
-  { key: "haeum-winter", ratio: "2:3", prompt: AD(`Fashion brand "HAEUM". Warm camel background. A woman in a long camel wool coat seen from the side, soft window light. Small serif wordmark "HAEUM" at the top and the line "WINTER 2026" in small letters under it.`) },
-  { key: "moru-coffee", ratio: "2:3", prompt: AD(`Coffee brand "MORU". Deep forest green background. A single white cup of black coffee seen from directly above, a thin crescent of light on the surface, a few roasted beans scattered. Small white wordmark "MORU" at the bottom right and the Korean line "오늘의 첫 잔" at the bottom left.`) },
-  { key: "soom-earbuds", ratio: "2:3", prompt: AD(`Audio brand "SOOM" wireless earbuds. Soft lilac background. Two glossy white earbuds floating in the air like seeds, with a tiny shadow below. Wordmark "SOOM" at the top left in black sans-serif and the Korean line "숨 쉬듯 가볍게" in small letters near the bottom.`) },
-  { key: "ganda-quick", ratio: "3:2", prompt: AD(`Delivery service "GANDA". Vivid orange background. A neatly taped cardboard parcel that has tiny motion lines behind it as if it is speeding to the right. Bold white wordmark "GANDA" at the bottom right and the Korean line "지금 갑니다" in white at the left.`) },
-  { key: "dalbit-bakery", ratio: "2:3", prompt: AD(`Bakery "달빛제과". Deep navy background like a night sky with a few tiny stars. A golden croissant placed like a crescent moon. Korean wordmark "달빛제과" at the bottom centre in cream serif letters and the line "새벽 6시에 굽습니다" in small letters under it.`) },
-  { key: "pado-sneakers", ratio: "2:3", prompt: AD(`Sneaker brand "PADO". Cobalt blue background. One white running shoe in mid-air with a splash of water curling under the sole like a wave. Large white wordmark "PADO" at the top and the Korean line "파도처럼 달린다" in small letters at the bottom.`) },
-  { key: "onda-pilates", ratio: "3:2", prompt: AD(`Pilates studio "ONDA". Warm beige background. A rolled sage-green yoga mat and a cork block arranged calmly at the right with a long soft shadow. Thin black wordmark "ONDA PILATES" at the left and the Korean line "첫 수업 무료" in small letters under it.`) },
-  { key: "mare-summer", ratio: "3:2", prompt: AD(`Clothing store "MARE" summer sale. Fresh mint background. Three clear ice cubes with a slice of lime, tiny water drops. Huge coral Korean headline "여름 세일" and the small line "7.1 – 7.31" under it, small wordmark "MARE" at the bottom right.`) },
-];
+// 예시 광고는 만들지 않는다. public/samples 의 광고는 받은 파일을 그대로 쓴다
+export const ADS: { key: string; ratio: "2:3" | "3:2"; prompt: string }[] = [];
 const WALL = (body: string) => `A realistic, unedited-looking smartphone photograph taken at eye level from across the street in the Hongdae area of Seoul, South Korea, on a bright overcast day. ${body} The side wall is one large, flat, completely empty surface with no windows, no signs, no murals, no pipes, no air conditioners and no advertisement, and it fills roughly a third of the picture and is clearly visible, seen slightly at an angle. The building's front facade has ordinary shop windows and small Korean shop signs with plausible made-up shop names. Around it: neighbouring low-rise buildings, overhead utility wires, a utility pole, a few pedestrians, a parked car or scooter. Natural colours, slight noise, nothing staged.`;
 export const WALLS: { key: string; prompt: string }[] = [
   { key: "hongdae-main", prompt: WALL(`A four-storey grey stucco commercial building on a main street next to a pedestrian crossing, with a wide blank light-grey side wall facing the camera.`) },
