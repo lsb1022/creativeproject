@@ -287,7 +287,7 @@ export function WallFinder({ mode, walls, center, chips = [], backHref, filter }
       <div className="fixed inset-x-0 bottom-0 top-20 max-lg:top-14">
         <div className="absolute inset-0">{mapNode}</div>
         <div className="pointer-events-none absolute inset-0 z-10 flex gap-5 p-6 max-lg:flex-col-reverse max-lg:p-3 max-lg:pb-20">
-          <aside className="pointer-events-auto flex w-[372px] shrink-0 flex-col rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] max-lg:max-h-[42vh] max-lg:w-full max-lg:p-4">
+          <aside className="pointer-events-auto flex w-[408px] shrink-0 flex-col rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] max-lg:max-h-[42vh] max-lg:w-full max-lg:p-4">
             <label className="flex h-11 items-center gap-2.5 rounded-xl bg-fill px-3.5">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="shrink-0 text-sub"><circle cx="8" cy="8" r="5.2" stroke="currentColor" strokeWidth="1.7" /><path d="m12 12 3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="동네나 역 이름으로 찾기" aria-label="동네나 역 이름으로 찾기" className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-sub2 focus:outline-none" />

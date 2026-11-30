@@ -3,6 +3,7 @@
  * 쓰는 법: GEMINI_API_KEY 를 .env 에 넣고  npx tsx --env-file=.env scripts/render-gemini.ts [벽이름 일부] [광고이름 일부]
  * 앱이 신청 때 하는 일(src/lib/render-ai.ts)과 같은 요청을 미리 해 두는 것이다.
  */
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { eq } from "drizzle-orm";
@@ -14,11 +15,8 @@ import { adCorners } from "../src/lib/geometry";
 
 const MODEL = process.env.GEMINI_IMAGE_MODEL ?? "gemini-nano-banana-2.1";
 const PUB = path.join(process.cwd(), "public");
-// 미리 만들어 둘 조합. 벽 사진 이름 → 광고 파일 이름들
-const PAIRS: Record<string, string[]> = {
-  "hongdae-main": ["nescafe"], "hongdae-cross": ["nescafe", "sony"], "yeonnam-brick": ["nescafe", "cool-sale"],
-  "hapjeong-concrete": ["nescafe", "parship"], "sangsu-white": ["nescafe", "foodography"], "mangwon-tile": ["nescafe", "dhl"],
-};
+// 예시 광고 전부를 예시 벽 전부에 미리 걸어 둔다. 이미 있는 사진은 건너뛴다
+const ADS = ["nescafe", "sony", "dhl", "parship", "foodography", "cool-sale"];
 const PROMPT = `The first image is a real street photo on which a flat mockup of an advertisement has been pasted to show exactly where and how large the ad should be. The second image is the ad artwork itself.
 
 Re-create the first image as one natural, unedited-looking photograph in which that advertisement is physically installed on the building wall:
@@ -43,6 +41,7 @@ function findImage(v: unknown): string | null {
 
 async function one(w: s.Wall, adKey: string) {
   const out = path.join(PUB, "renders", `${path.basename(w.photoUrl).replace(/\.[^.]+$/, "")}__${adKey}.jpg`);
+  if (existsSync(out)) return;
   const photo = await readFile(path.join(PUB, w.photoUrl));
   const ad = await readFile(path.join(PUB, "samples", `${adKey}.jpg`));
   const meta = await sharp(ad).metadata();
@@ -72,7 +71,7 @@ async function one(w: s.Wall, adKey: string) {
 async function main() {
   const [wf, af] = process.argv.slice(2);
   const walls = (await db.query.walls.findMany({ where: eq(s.walls.status, "LISTED") })).filter((w) => w.photoUrl.startsWith("/walls/") && w.adQuad && (!wf || w.photoUrl.includes(wf)));
-  const jobs = walls.flatMap((w) => (PAIRS[path.basename(w.photoUrl).replace(/\.[^.]+$/, "")] ?? []).filter((a) => !af || a.includes(af)).map((a) => () => one(w, a)));
+  const jobs = walls.flatMap((w) => ADS.filter((a) => !af || a.includes(af)).map((a) => () => one(w, a)));
   for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map((j) => j().catch((e) => console.error("FAIL", (e as Error).message))));
 }
 main();

@@ -9,6 +9,8 @@ import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
 import { addDays, man, manwon, TIERS } from "@/lib/domain";
 import { offer } from "@/lib/offers";
+import { previewsFor } from "@/lib/render-ai";
+import { renderFor } from "@/lib/renders";
 
 export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[id]/walls/[wallId]">) {
   const user = await requireUser("ADVERTISER");
@@ -18,11 +20,12 @@ export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[i
   if (!c || !w || !w.adQuad) notFound();
   const taken = (await busyWallIds(c.startDate, addDays(c.startDate, c.weeks * 7 - 1))).has(w.id);
   const o = offer(c, w);
+  const shot = renderFor(w.photoUrl, c.fileName) ?? (await previewsFor([{ wall: w, ad: { fileUrl: c.fileUrl, adWidthM: o.size.widthM, adHeightM: o.size.heightM } }], false)).done.get(w.id) ?? null;
   return (
     <form action={`/ad/campaigns/${c.id}/apply/${w.id}`}>
       <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요. 광고를 끌어서 옮길 수 있어요." back={`/ad/campaigns/${c.id}/walls`} />
       <div className="flex gap-6 max-lg:flex-col">
-        <Placement photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad!} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
+        <Placement photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad!} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} renderUrl={shot} fracW={o.fracW} fracH={o.fracH} label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
         <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4 max-lg:h-auto max-lg:w-full">
           <div>
             <p className="text-[14px] font-medium text-sub">{w.floors}층 건물, {w.district}</p>

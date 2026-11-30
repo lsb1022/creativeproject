@@ -69,7 +69,7 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
             {top.map((o, i) => (
               <div key={o.wall.id} className={`flex flex-col gap-3.5 rounded-3xl bg-white p-5 ${i === 0 ? "outline outline-[1.5px] outline-[#b0c9f5]" : ""}`}>
                 <div className="relative overflow-hidden rounded-2xl">
-                  <WallPreview photoUrl={o.wall.photoUrl} photoW={o.wall.photoW} photoH={o.wall.photoH} quad={o.wall.adQuad} adUrl={pv.pending.has(o.wall.id) ? undefined : c.fileUrl} fracW={o.fracW} fracH={o.fracH} showZone={pv.pending.has(o.wall.id)} renderUrl={renderFor(o.wall.photoUrl, c.fileName) ?? pv.done.get(o.wall.id)} className="!aspect-auto h-60" />
+                  <WallPreview photoUrl={o.wall.photoUrl} photoW={o.wall.photoW} photoH={o.wall.photoH} quad={o.wall.adQuad} fracW={o.fracW} fracH={o.fracH} showZone={!(renderFor(o.wall.photoUrl, c.fileName) ?? pv.done.get(o.wall.id))} renderUrl={renderFor(o.wall.photoUrl, c.fileName) ?? pv.done.get(o.wall.id)} className="!aspect-auto h-60" />
                   {pv.pending.has(o.wall.id) && <div className="absolute inset-x-0 bottom-3 flex justify-center"><span className="flex h-9 items-center gap-2 rounded-full bg-ink/85 px-3.5 text-[13px] font-bold text-white"><span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />걸린 모습을 그리는 중</span></div>}
                   {i === 0 && <div className="absolute left-3 top-3"><Badge tone="solid">가장 잘 맞아요</Badge></div>}
                 </div>

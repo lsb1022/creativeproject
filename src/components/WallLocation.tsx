@@ -23,7 +23,16 @@ export function WallLocation({ id, lat, lng, label, className }: { id: string; l
     const view = new kakao.maps.Roadview(el.current);
     // 벽에서 가장 가까운 거리뷰 지점(반경 80m)을 찾는다
     new kakao.maps.RoadviewClient().getNearestPanoId(pos, 80, (panoId: number | null) => {
-      if (panoId) view.setPanoId(panoId, pos);
+      if (panoId) {
+        view.setPanoId(panoId, pos);
+        // 거리뷰가 뜨면 찍힌 자리에서 벽 쪽을 바라보게 돌린다
+        kakao.maps.event.addListener(view, "init", () => {
+          const from = view.getPosition(), rad = Math.PI / 180;
+          const y = Math.sin((lng - from.getLng()) * rad) * Math.cos(lat * rad);
+          const x = Math.cos(from.getLat() * rad) * Math.sin(lat * rad) - Math.sin(from.getLat() * rad) * Math.cos(lat * rad) * Math.cos((lng - from.getLng()) * rad);
+          view.setViewpoint({ pan: (Math.atan2(y, x) / rad + 360) % 360, tilt: 8, zoom: -1 });
+        });
+      }
       else {
         // 근처에 거리뷰가 없으면 지도로 넘어간다
         setNone(true);
