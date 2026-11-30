@@ -2,12 +2,12 @@ import { WallLocation } from "@/components/WallLocation";
 import { Placement } from "@/components/Placement";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { Button, Card, LinkButton, Notice, PageHead, Stat, Stepper } from "@/components/ui";
+import { Button, Card, LinkButton, Notice, PageHead, Stat } from "@/components/ui";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
-import { AD_STEPS, addDays, man, manwon, TIERS } from "@/lib/domain";
+import { addDays, man, manwon, TIERS } from "@/lib/domain";
 import { offer } from "@/lib/offers";
 
 export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[id]/walls/[wallId]">) {
@@ -20,7 +20,7 @@ export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[i
   const o = offer(c, w);
   return (
     <form action={`/ad/campaigns/${c.id}/apply/${w.id}`}>
-      <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요. 광고를 끌어서 옮길 수 있어요." back={`/ad/campaigns/${c.id}/walls`} right={<Stepper steps={AD_STEPS} current={3} />} />
+      <PageHead title={w.name} sub="광고가 걸릴 자리를 확인하세요. 광고를 끌어서 옮길 수 있어요." back={`/ad/campaigns/${c.id}/walls`} />
       <div className="flex gap-6 max-lg:flex-col">
         <Placement photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad!} zoneWidthM={w.zoneWidthM} zoneHeightM={w.zoneHeightM} adUrl={c.fileUrl} fracW={o.fracW} fracH={o.fracH} label={`${TIERS[c.sizeTier].label} ${o.size.widthM} × ${o.size.heightM}m`} className="h-[640px] min-w-0 flex-1 rounded-3xl max-lg:h-[62vw] max-lg:min-h-[320px] max-lg:flex-none" />
         <Card className="flex h-[640px] w-[432px] shrink-0 flex-col gap-4 max-lg:h-auto max-lg:w-full">

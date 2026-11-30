@@ -2,12 +2,12 @@ import { eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { submitWall } from "@/app/actions";
 import { Map } from "@/components/Map";
-import { Button, Card, Notice, PageHead, Stepper } from "@/components/ui";
+import { Button, Card, Notice, PageHead } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { CATEGORIES, DISTRICTS, OWNER_STEPS, TIERS, wallOffer, won, ZONING } from "@/lib/domain";
+import { CATEGORIES, DISTRICTS, TIERS, wallOffer, won, ZONING } from "@/lib/domain";
 
 const chip = "inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-fill px-3.5 text-[15px] font-medium text-body peer-checked:bg-ink peer-checked:text-white";
 
@@ -25,7 +25,7 @@ export default async function RegisterWall({ params, searchParams }: PageProps<"
   return (
     <form action={submitWall}>
       <input type="hidden" name="wallId" value={w.id} />
-      <PageHead title="이대로 등록할게요." sub="건물 정보와 조건을 확인한 뒤 등록하세요." back={`/owner/walls/${w.id}?ok=1`} right={<Stepper steps={OWNER_STEPS} current={2} />} />
+      <PageHead title="이대로 등록할게요." sub="건물 정보와 조건을 확인한 뒤 등록하세요." back={`/owner/walls/${w.id}?ok=1`} />
       {error && <div className="mb-6"><Notice tone="red">{String(error)}</Notice></div>}
       <div className="flex items-start gap-6 max-lg:flex-col max-lg:items-stretch">
         <Card className="flex w-[560px] shrink-0 flex-col max-lg:w-full">

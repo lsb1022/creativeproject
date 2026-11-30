@@ -2,9 +2,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { kakaoLevel, loadKakao } from "@/lib/kakao";
-import { IconArrowRight, IconHand, IconSpark, IconUser } from "./icons";
+import { IconArrowRight, IconCheck, IconHand, IconSpark, IconUser } from "./icons";
+import { Popover } from "./Popover";
 
 export type FinderWall = { id: string; name: string; photo: string; lat: number; lng: number; exposure: string; total: number; footfall: number; href: string; district: string };
 type Area = { lat: number; lng: number; radiusM: number };
@@ -21,13 +24,14 @@ let footfall: Promise<[number, number, number][]> | null = null;
 const footfallPoints = () => (footfall ??= fetch("/data/footfall.json").then((r) => r.json()).catch(() => []));
 
 /** 카카오 지도 위에 벽(점), 가격표, 유동인구, 끌어서 그린 범위를 그린다 */
-function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected, priced, onSelect, onDraw, onDrawEnd, className }: {
+function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected, priced, onSelect, onDraw, onDrawEnd, className, card }: {
   kakao: any; walls: FinderWall[]; center: [number, number]; heat: boolean; area: Area | null; rings: number[]; drawing: boolean; selected: string | null; priced: Set<string>;
-  onSelect: (id: string) => void; onDraw: (a: Area) => void; onDrawEnd: () => void; className?: string;
+  onSelect: (id: string | null) => void; onDraw: (a: Area) => void; onDrawEnd: () => void; className?: string; card?: ReactNode;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const layer = useRef<{ marks: any[]; heat: any[]; area: any[] }>({ marks: [], heat: [], area: [] });
+  const [cardBox, setCardBox] = useState<HTMLDivElement | null>(null);
   const cb = useRef({ onSelect, onDraw, onDrawEnd, drawing });
   useEffect(() => { cb.current = { onSelect, onDraw, onDrawEnd, drawing }; });
 
@@ -35,6 +39,8 @@ function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected,
     const m = new kakao.maps.Map(el.current, { center: new kakao.maps.LatLng(center[0], center[1]), level: kakaoLevel(15) });
     m.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.BOTTOMRIGHT);
     map.current = m;
+    // 지도 빈 곳을 누르면 고른 벽을 놓는다 (벽 표시와 카드는 clickable 이라 이 이벤트가 오지 않는다)
+    kakao.maps.event.addListener(m, "click", () => { if (!cb.current.drawing) cb.current.onSelect(null); });
     const box = el.current!;
     let start: [number, number] | null = null, moved = false;
     const at = (ev: PointerEvent): [number, number] => {
@@ -65,9 +71,26 @@ function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected,
         : "width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid #3182f6;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.2)";
       if (pill) b.textContent = man(w.total);
       b.onclick = () => cb.current.onSelect(w.id);
-      return new kakao.maps.CustomOverlay({ map: m, position: new kakao.maps.LatLng(w.lat, w.lng), content: b, zIndex: on ? 5 : pill ? 3 : 2 });
+      return new kakao.maps.CustomOverlay({ map: m, position: new kakao.maps.LatLng(w.lat, w.lng), content: b, clickable: true, zIndex: on ? 5 : pill ? 3 : 2 });
     });
   }, [walls, selected, priced, kakao]);
+
+  // 고른 벽의 카드: 그 벽 표시 바로 위에 붙인다
+  useEffect(() => {
+    const m = map.current, w = walls.find((x) => x.id === selected);
+    if (!m || !w || !card) { setCardBox(null); return; }
+    const box = document.createElement("div");
+    // 내용은 나중에 그려지므로 크기를 몰라도 벽 표시 바로 위 가운데에 오도록 스스로 옮긴다
+    box.style.cssText = "position:absolute;left:0;top:0;width:max-content;transform:translate(-50%,-100%);padding-bottom:30px";
+    const pos = new kakao.maps.LatLng(w.lat, w.lng);
+    const ov = new kakao.maps.CustomOverlay({ map: m, position: pos, content: box, xAnchor: 0, yAnchor: 0, clickable: true, zIndex: 6 });
+    setCardBox(box);
+    // 카드가 화면 밖으로 잘리지 않게 벽을 조금 아래쪽에 두고 옮긴다
+    const proj = m.getProjection(), pt = proj.containerPointFromCoords(pos), el0 = el.current!;
+    if (pt.y < 190 || pt.x < 230 || pt.x > el0.clientWidth - 230 || pt.y > el0.clientHeight - 40) m.panTo(proj.coordsFromContainerPoint(new kakao.maps.Point(pt.x, pt.y - 80)));
+    return () => { ov.setMap(null); setCardBox(null); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, walls, kakao, Boolean(card)]);
 
   // 유동인구: 서울시 유동인구 조사 지점별 하루(07–21시) 보행량. 화면에 보이는 지점만 그린다
   useEffect(() => {
@@ -115,7 +138,72 @@ function FinderMap({ kakao, walls, center, heat, area, rings, drawing, selected,
     layer.current.area.push(new kakao.maps.CustomOverlay({ map: m, position: c, content: dot, zIndex: 4 }));
   }, [area, rings, kakao]);
 
-  return <div ref={el} className={className} style={{ touchAction: drawing ? "none" : undefined }} />;
+  return <><div ref={el} className={className} style={{ touchAction: drawing ? "none" : undefined }} />{cardBox && card && createPortal(card, cardBox)}</>;
+}
+
+const SORTS = [["people", "사람 많은 순"], ["cheap", "싼 순"]] as const;
+type Sort = (typeof SORTS)[number][0];
+/** 정렬 고르기 */
+function SortMenu({ value, onChange }: { value: Sort; onChange: (v: Sort) => void }) {
+  return (
+    <Popover
+      triggerClass="flex h-9 items-center gap-1 rounded-[10px] pl-3 pr-2 text-[14px] font-medium text-body hover:bg-fill"
+      trigger={<>{SORTS.find((x) => x[0] === value)![1]}<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></>}
+      panelClass="right-0 top-10 w-44 p-1.5"
+    >
+      {SORTS.map(([k, l]) => (
+        <button type="button" key={k} data-close onClick={() => onChange(k)} className={`flex h-11 w-full items-center justify-between rounded-[10px] px-3 text-[15px] hover:bg-bg ${value === k ? "font-bold text-brand-strong" : "font-medium text-body"}`}>
+          {l}{value === k && <IconCheck size={18} strokeWidth={2.4} />}
+        </button>
+      ))}
+    </Popover>
+  );
+}
+
+export type FinderFilter = { size: "S" | "M" | "L"; weeks: number; budget: number };
+const SIZES = [["S", "소형", "20㎡"], ["M", "중형", "60㎡"], ["L", "대형", "150㎡"]] as const;
+const stepBtn = "grid size-11 shrink-0 place-items-center rounded-xl bg-fill text-[22px] font-medium text-body hover:bg-line disabled:opacity-40";
+/** 벽 탐색 조건: 크기, 기간, 예산. 적용하면 주소의 값이 바뀌고 가격과 노출을 다시 계산한다. */
+function FilterDialog({ filter }: { filter: FinderFilter }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [f, setF] = useState(filter);
+  const BUDGET_STEP = 500_000;
+  const apply = () => { ref.current?.close(); router.push(`/walls?size=${f.size}&weeks=${f.weeks}&budget=${f.budget}`); };
+  return (
+    <>
+      <button type="button" aria-label="조건 바꾸기" onClick={() => { setF(filter); ref.current?.showModal(); }} className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(0,0,0,0.14)] hover:bg-bg">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2.5 5h13M5 9h8M7.5 13h3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>
+      </button>
+      <dialog ref={ref} onClick={(e) => e.target === e.currentTarget && ref.current?.close()} className="m-auto w-[min(480px,calc(100vw-32px))] rounded-[24px] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[22px] font-bold">조건 바꾸기</h2>
+          <button type="button" aria-label="닫기" onClick={() => ref.current?.close()} className="grid size-10 shrink-0 place-items-center rounded-full bg-fill text-body hover:bg-line"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg></button>
+        </div>
+        <p className="mt-5 text-[14px] font-medium text-sub">크기</p>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {SIZES.map(([k, l, a]) => (
+            <button type="button" key={k} aria-pressed={f.size === k} onClick={() => setF({ ...f, size: k })} className={`flex h-[64px] flex-col items-center justify-center rounded-xl text-[16px] font-bold ${f.size === k ? "bg-brand-weak text-brand-strong outline outline-2 -outline-offset-2 outline-brand" : "bg-fill text-body"}`}>
+              {l}<span className="text-[13px] font-medium opacity-70">{a}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-5 text-[14px] font-medium text-sub">기간</p>
+        <div className="mt-2 flex items-center gap-3">
+          <button type="button" aria-label="1주 줄이기" disabled={f.weeks <= 4} onClick={() => setF({ ...f, weeks: f.weeks - 1 })} className={stepBtn}>−</button>
+          <p className="flex-1 text-center text-[22px] font-bold">{f.weeks}주</p>
+          <button type="button" aria-label="1주 늘리기" disabled={f.weeks >= 12} onClick={() => setF({ ...f, weeks: f.weeks + 1 })} className={stepBtn}>+</button>
+        </div>
+        <p className="mt-5 text-[14px] font-medium text-sub">예산</p>
+        <div className="mt-2 flex items-center gap-3">
+          <button type="button" aria-label="예산 50만원 줄이기" disabled={f.budget <= 0} onClick={() => setF({ ...f, budget: Math.max(0, f.budget - BUDGET_STEP) })} className={stepBtn}>−</button>
+          <p className="flex-1 text-center text-[22px] font-bold">{f.budget ? `${(f.budget / 10_000).toLocaleString("ko-KR")}만원 이내` : "상관없어요"}</p>
+          <button type="button" aria-label="예산 50만원 늘리기" onClick={() => setF({ ...f, budget: f.budget + BUDGET_STEP })} className={stepBtn}>+</button>
+        </div>
+        <button type="button" onClick={apply} className="mt-6 h-[56px] w-full rounded-[14px] bg-brand text-[17px] font-bold text-white hover:bg-brand-strong">이 조건으로 보기</button>
+      </dialog>
+    </>
+  );
 }
 
 function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
@@ -139,7 +227,7 @@ function Row({ w, active, onHover, right, sub }: { w: FinderWall; active?: boole
       <img src={w.photo} alt="" className="h-[52px] w-[72px] shrink-0 rounded-lg object-cover" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[16px] font-bold">{w.name}</p>
-        <p className="truncate text-[13px] text-sub">{sub ?? <>4주 노출 {w.exposure} 회&nbsp;&nbsp;&nbsp;<b className="font-medium text-ink">총비용 {man(w.total)}원</b></>}</p>
+        <p className="truncate text-[13px] text-sub">{sub ?? <>노출 {w.exposure} 회&nbsp;&nbsp;&nbsp;<b className="font-medium text-ink">총비용 {man(w.total)}원</b></>}</p>
       </div>
       {right}
     </div>
@@ -151,7 +239,7 @@ function Row({ w, active, onHover, right, sub }: { w: FinderWall; active?: boole
  * mode "direct": 광고 조건을 정한 뒤 직접 찾기 (범위를 그리면 가까운 순으로 묶고, 담아서 신청으로 간다)
  * mode "explore": 벽 탐색 (지도 전체, 왼쪽 목록, 고른 벽 카드)
  */
-export function WallFinder({ mode, walls, center, chips = [], backHref }: { mode: "direct" | "explore"; walls: FinderWall[]; center: [number, number]; chips?: string[]; backHref?: string }) {
+export function WallFinder({ mode, walls, center, chips = [], backHref, filter }: { mode: "direct" | "explore"; walls: FinderWall[]; center: [number, number]; chips?: string[]; backHref?: string; filter?: FinderFilter }) {
   const [kakao, setKakao] = useState<any | null | undefined>(undefined);
   const [heat, setHeat] = useState(true);
   const [area, setArea] = useState<Area | null>(null);
@@ -159,7 +247,8 @@ export function WallFinder({ mode, walls, center, chips = [], backHref }: { mode
   const [selected, setSelected] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState("");
-  const [byPeople, setByPeople] = useState(true);
+  const [sort, setSort] = useState<Sort>("people");
+  const byPeople = sort === "people";
   useEffect(() => { loadKakao().then(setKakao); }, []);
 
   const done = Boolean(area) && !drawing;
@@ -172,10 +261,22 @@ export function WallFinder({ mode, walls, center, chips = [], backHref }: { mode
   const pickedWalls = walls.filter((w) => picked.includes(w.id));
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
+  const selCard = sel && (
+    <div className="pop relative flex w-[380px] max-w-[calc(100vw-48px)] items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_8px_30px_rgba(0,0,0,0.2)]" style={{ transformOrigin: "bottom center", fontFamily: "inherit" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={sel.photo} alt="" className="h-[60px] w-[84px] shrink-0 rounded-lg object-cover" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[16px] font-bold text-ink">{sel.name}</p>
+        <p className="truncate text-[13px] text-sub">노출 {sel.exposure} 회&nbsp;&nbsp;&nbsp;총비용 {man(sel.total)}원</p>
+      </div>
+      <Link href={sel.href} className="grid h-10 shrink-0 place-items-center rounded-[10px] bg-brand px-4 text-[15px] font-bold text-white hover:bg-brand-strong">보기</Link>
+      <span className="absolute -bottom-[7px] left-1/2 size-3.5 -translate-x-1/2 rotate-45 rounded-[3px] bg-white" />
+    </div>
+  );
   const mapNode = kakao === undefined ? (
     <div className="size-full animate-pulse bg-fill" />
   ) : kakao ? (
-    <FinderMap kakao={kakao} walls={walls} center={center} heat={heat} area={area} rings={done && mode === "direct" ? [500, 1000] : []} drawing={drawing} selected={selected} priced={priced} onSelect={setSelected} onDraw={setArea} onDrawEnd={() => setDrawing(false)} className="size-full" />
+    <FinderMap kakao={kakao} walls={walls} center={center} heat={heat} area={area} rings={done && mode === "direct" ? [500, 1000] : []} drawing={drawing} selected={selected} priced={priced} onSelect={setSelected} onDraw={setArea} onDrawEnd={() => setDrawing(false)} className="size-full" card={mode === "explore" && sel ? selCard : undefined} />
   ) : (
     <div className="grid size-full place-items-center bg-fill px-6 text-center text-[15px] font-medium text-sub">지도를 불러오지 못했어요. 목록에서 벽을 골라주세요.</div>
   );
@@ -191,9 +292,9 @@ export function WallFinder({ mode, walls, center, chips = [], backHref }: { mode
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="shrink-0 text-sub"><circle cx="8" cy="8" r="5.2" stroke="currentColor" strokeWidth="1.7" /><path d="m12 12 3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="동네나 역 이름으로 찾기" aria-label="동네나 역 이름으로 찾기" className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-sub2 focus:outline-none" />
             </label>
-            <div className="mb-2 mt-4 flex items-baseline justify-between">
+            <div className="mb-2 mt-3 flex items-center justify-between">
               <p className="text-[17px] font-bold">이 지역 벽 <span className="text-brand-strong">{list.length}곳</span></p>
-              <button type="button" onClick={() => setByPeople(!byPeople)} className="text-[14px] font-medium text-sub hover:text-ink">{byPeople ? "사람 많은 순" : "싼 순"}</button>
+              <SortMenu value={sort} onChange={setSort} />
             </div>
             <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-2">
               {list.length === 0 && <p className="py-10 text-center text-[15px] text-sub2">찾는 이름의 벽이 없어요.</p>}
@@ -202,22 +303,12 @@ export function WallFinder({ mode, walls, center, chips = [], backHref }: { mode
           </aside>
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex items-start gap-2">
-              <div className="pointer-events-auto flex flex-1 flex-wrap gap-2">
+              <div className="pointer-events-auto flex flex-1 flex-wrap items-center gap-2">
+                {filter && <FilterDialog filter={filter} />}
                 {chips.map((c, i) => <span key={c} className={`flex h-9 items-center rounded-full px-3.5 text-[14px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.14)] ${i === 0 ? "bg-ink font-bold text-white" : "bg-white text-body"}`}>{c}</span>)}
               </div>
               <div className="pointer-events-auto"><Toggle on={heat} onChange={setHeat} /></div>
             </div>
-            {sel && (
-              <div className="pointer-events-auto mx-auto mt-4 flex w-[420px] max-w-full items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_8px_30px_rgba(0,0,0,0.16)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={sel.photo} alt="" className="h-[60px] w-[84px] shrink-0 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] font-bold">{sel.name}</p>
-                  <p className="truncate text-[13px] text-sub">4주 노출 {sel.exposure} 회&nbsp;&nbsp;&nbsp;총비용 {man(sel.total)}원</p>
-                </div>
-                <Link href={sel.href} className="grid h-10 shrink-0 place-items-center rounded-[10px] bg-brand px-4 text-[15px] font-bold text-white hover:bg-brand-strong">보기</Link>
-              </div>
-            )}
             {heat && <div className="pointer-events-auto mt-auto self-start"><Legend /></div>}
           </div>
         </div>

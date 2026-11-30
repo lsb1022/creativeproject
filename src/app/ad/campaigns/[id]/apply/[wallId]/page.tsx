@@ -9,13 +9,13 @@ import { notFound } from "next/navigation";
 import { createBooking } from "@/app/actions";
 import { IconCheck } from "@/components/icons";
 import { PayMethods } from "@/components/PayMethods";
-import { Button, Card, Notice, PageHead, Stepper } from "@/components/ui";
+import { Button, Card, Notice, PageHead } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
-import { AD_STEPS, addDays, count, fmtLong, fmtRange, TIERS, won } from "@/lib/domain";
+import { addDays, count, fmtLong, fmtRange, TIERS, won } from "@/lib/domain";
 import { offer } from "@/lib/offers";
 
 export default async function ApplyPage({ params, searchParams }: PageProps<"/ad/campaigns/[id]/apply/[wallId]">) {
@@ -47,7 +47,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
       {pv.pending.size > 0 && <AutoRefresh />}
       <input type="hidden" name="posU" value={posU} />
       <input type="hidden" name="posV" value={posV} />
-      <PageHead title="비용을 확인해주세요." sub="금액을 확인하고 신청하기를 누르세요." back={`/ad/campaigns/${c.id}/walls/${w.id}`} right={<Stepper steps={AD_STEPS} current={4} />} />
+      <PageHead title="비용을 확인해주세요." sub="금액을 확인하고 신청하기를 누르세요." back={`/ad/campaigns/${c.id}/walls/${w.id}`} />
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
       <div className="flex gap-6 max-lg:flex-col">
         <Card className="flex h-[640px] min-w-0 flex-1 flex-col gap-3.5 max-lg:h-auto max-lg:flex-none">

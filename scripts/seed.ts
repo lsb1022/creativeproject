@@ -66,6 +66,37 @@ async function main() {
       facing: "길 건너편에서 정면으로 보여요", zoning: "GENERAL" as const, zoneWidthM: 8, zoneHeightM: 14,
       quad: [[0.53, 0.07], [0.715, 0.17], [0.715, 0.7], [0.53, 0.68]] as [number, number][], categories: "패션, 뷰티,문화, 전시",
     },
+    // 실제 건물. 사진과 주소는 당근부동산 매물, 유동인구는 가장 가까운 서울시 조사 지점 값이다
+    {
+      ownerId: owner2.id, name: "망원동 방울내로7길 42", address: "서울 마포구 방울내로7길 42", district: "합정역",
+      lat: 37.56167, lng: 126.90168, photo: "/walls/real-1.jpg", floors: 5, wallWidthM: 12.4, wallHeightM: 15,
+      facing: "골목 모퉁이에서 옆벽이 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 9.9, zoneHeightM: 7.5,
+      quad: [[0.315, 0.258], [0.599, 0.191], [0.599, 0.439], [0.304, 0.508]] as [number, number][], categories: "패션, 뷰티,식음료,문화, 전시", footfall: 1025,
+    },
+    {
+      ownerId: owner2.id, name: "동교동 월드컵북로4길 72", address: "서울 마포구 월드컵북로4길 72", district: "연남동",
+      lat: 37.55897, lng: 126.92277, photo: "/walls/real-2.jpg", floors: 6, wallWidthM: 19.5, wallHeightM: 18,
+      facing: "주차장 위 벽이 길에서 정면으로 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 15.6, zoneHeightM: 9,
+      quad: [[0.213, 0.162], [0.714, 0.162], [0.714, 0.553], [0.213, 0.553]] as [number, number][], categories: "패션, 뷰티,식음료,문화, 전시", footfall: 763,
+    },
+    {
+      ownerId: owner2.id, name: "동교동 양화로19길 4", address: "서울 마포구 양화로19길 4", district: "홍대입구역",
+      lat: 37.55798, lng: 126.92459, photo: "/walls/real-3.jpg", floors: 8, wallWidthM: 4, wallHeightM: 24,
+      facing: "건물 앞 길에서 올려다보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 3.2, zoneHeightM: 12,
+      quad: [[0.44, 0.236], [0.575, 0.236], [0.627, 0.752], [0.401, 0.752]] as [number, number][], categories: "패션, 뷰티,식음료,문화, 전시",
+    },
+    {
+      ownerId: owner2.id, name: "동교동 월드컵북로2길 19", address: "서울 마포구 월드컵북로2길 19", district: "홍대입구역",
+      lat: 37.55636, lng: 126.92193, photo: "/walls/real-4.jpg", floors: 12, wallWidthM: 14, wallHeightM: 36,
+      facing: "건물 아래쪽 벽이 길에서 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 7, zoneHeightM: 8,
+      quad: [[0.14, 0.57], [0.345, 0.545], [0.335, 0.8], [0.13, 0.83]] as [number, number][], categories: "패션, 뷰티,식음료,문화, 전시", footfall: 1637,
+    },
+    {
+      ownerId: owner2.id, name: "동교동 BLDG 43", address: "서울 마포구 동교로 183-7", district: "홍대입구역",
+      lat: 37.55723, lng: 126.92138, photo: "/walls/real-5.jpg", floors: 5, wallWidthM: 3.4, wallHeightM: 15,
+      facing: "골목에서 정면으로 보여요", zoning: "NEIGHBORHOOD" as const, zoneWidthM: 2.2, zoneHeightM: 7.5,
+      quad: [[0.367, 0.08], [0.502, 0.08], [0.502, 0.734], [0.367, 0.734]] as [number, number][], categories: "패션, 뷰티,식음료,문화, 전시", footfall: 1637,
+    },
   ];
 
   const walls: s.Wall[] = [];
@@ -78,7 +109,7 @@ async function main() {
         photoUrl: w.photo, photoW: t.W, photoH: t.H, floors: w.floors, wallWidthM: w.wallWidthM, wallHeightM: w.wallHeightM,
         facing: w.facing, toneHex: t.hex, adQuad: w.quad, zoneWidthM: w.zoneWidthM, zoneHeightM: w.zoneHeightM, zoning: w.zoning,
         condCommercial: true, condFloors: true, condNoRoofSign: true, condNoViolation: true, condConsent: true,
-        categories: w.categories, dailyFootfall: ZONING[w.zoning].footfall, footfallSource: FOOTFALL_DEFAULT_SOURCE, status: "LISTED",
+        categories: w.categories, dailyFootfall: (w as { footfall?: number }).footfall ?? ZONING[w.zoning].footfall, footfallSource: (w as { footfall?: number }).footfall ? "서울시 유동인구 조사, 가장 가까운 조사 지점" : FOOTFALL_DEFAULT_SOURCE, status: "LISTED",
       })
       .returning();
     walls.push(row);
@@ -147,7 +178,7 @@ async function main() {
     { userId: owner.id, text: "HAEUM 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
     { userId: advertiser.id, text: "큰길 교차로 석조 건물 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
   ]);
-  console.log("seeded: users 4, walls 5, campaigns 2, bookings 4");
+  console.log("seeded: users 4, walls 10, campaigns 2, bookings 4");
 }
 
 main().then(() => process.exit(0));

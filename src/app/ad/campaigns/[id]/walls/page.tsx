@@ -7,13 +7,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExposureDialog } from "@/components/ExposureDialog";
 import { IconArrowRight, IconPin } from "@/components/icons";
-import { Badge, LinkButton, PageHead, Stat, Stepper, Empty } from "@/components/ui";
+import { Badge, LinkButton, PageHead, Stat, Empty } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
-import { AD_STEPS, addDays, count, distanceM, isLegal, man, manwon, VIEW_RATE, VIEW_RATE_SOURCE } from "@/lib/domain";
+import { addDays, count, distanceM, isLegal, man, manwon, VIEW_RATE, VIEW_RATE_SOURCE } from "@/lib/domain";
 import { offer, rank, type Purpose } from "@/lib/offers";
 
 const PURPOSES: { key: Purpose; label: string }[] = [
@@ -50,7 +50,7 @@ export default async function RecommendPage({ params, searchParams }: PageProps<
     <div>
       <div className="fixed inset-0 -z-10 bg-fill" />
       {pv.pending.size > 0 && <AutoRefresh />}
-      <PageHead title={`잘 보이고 잘 어울리는 벽 ${top.length}곳`} sub="벽을 눌러 자세히 보고, 마음에 들면 신청하세요." back={`/ad/campaigns/${c.id}`} right={<Stepper steps={AD_STEPS} current={2} />} />
+      <PageHead title={`잘 보이고 잘 어울리는 벽 ${top.length}곳`} sub="벽을 눌러 자세히 보고, 마음에 들면 신청하세요." back={`/ad/campaigns/${c.id}`} />
       <div className="flex flex-col gap-4">
         <div className="flex h-[42px] items-center gap-2.5 max-lg:h-auto max-lg:flex-wrap">
           <div className="flex h-[41px] gap-0.5 rounded-xl bg-line p-1 text-[14px]">

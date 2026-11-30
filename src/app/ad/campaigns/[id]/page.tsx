@@ -1,16 +1,16 @@
+import { UploadButton } from "@/components/UploadButton";
 import { LiveAdPreview } from "@/components/LiveAdPreview";
 import { SizeDialog } from "@/components/SizeDialog";
 import { and, eq } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateCampaign } from "@/app/actions";
 import { ConditionFields } from "@/components/ConditionFields";
 import { IconPin } from "@/components/icons";
-import { Button, Card, Notice, PageHead, Stepper } from "@/components/ui";
+import { Button, Card, Notice, PageHead } from "@/components/ui";
 import { db } from "@/db";
 import { campaigns, walls, type SizeTier } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { AD_STEPS, addDays, DISTRICT_CENTER, isLegal, LEGAL, tierForArea, TIERS, tierSize } from "@/lib/domain";
+import { addDays, DISTRICT_CENTER, isLegal, LEGAL, tierForArea, TIERS, tierSize } from "@/lib/domain";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -33,7 +33,7 @@ export default async function ConditionsPage({ params, searchParams }: PageProps
       <input type="hidden" name="campaignId" value={c.id} />
       <input type="hidden" name="sizeTier" value={tier} />
       <input type="hidden" name="customWidthM" value={customArea ? size.widthM : ""} />
-      <PageHead title="잘 보이고 잘 어울릴 벽을 찾을게요." sub="동네, 기간, 예산을 고르고 아래 버튼을 누르세요." back="/ad/new" right={<Stepper steps={AD_STEPS} current={1} />} />
+      <PageHead title="잘 보이고 잘 어울릴 벽을 찾을게요." sub="동네, 기간, 예산을 고르고 아래 버튼을 누르세요." back="/ad/new" />
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
       <div className="flex gap-6 max-lg:flex-col">
         <Card className="flex w-[520px] shrink-0 flex-col gap-4 max-lg:w-full">
@@ -42,7 +42,7 @@ export default async function ConditionsPage({ params, searchParams }: PageProps
           </div>
           <div className="flex items-center justify-between gap-2.5">
             <span className="truncate text-[17px] font-bold">{c.fileName}</span>
-            <Link href={`/ad/new?campaign=${c.id}`} className="shrink-0 text-[14px] font-medium text-brand-strong">다른 파일</Link>
+            <UploadButton campaignId={c.id} className="shrink-0 text-[14px] font-medium text-brand-strong">다른 파일</UploadButton>
           </div>
           <div className="flex h-[72px] items-center gap-2.5 rounded-[14px] bg-bg px-4 max-sm:px-3">
             <span className="text-[20px] font-bold">{TIERS[tier].label}</span>

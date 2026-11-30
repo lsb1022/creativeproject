@@ -5,12 +5,12 @@ import { updateWallSize } from "@/app/actions";
 import { FrontView } from "@/components/FrontView";
 import { IconCheck } from "@/components/icons";
 import { PriceAdjust } from "@/components/PriceAdjust";
-import { Badge, Button, Card, LinkButton, Notice, PageHead, Stepper } from "@/components/ui";
+import { Badge, Button, Card, LinkButton, Notice, PageHead } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { count, exposureFor, manwon, OWNER_STEPS, PRICE_ADJ_MAX, TIERS, WALL_STATUS, wallOffer, won } from "@/lib/domain";
+import { count, exposureFor, manwon, PRICE_ADJ_MAX, TIERS, WALL_STATUS, wallOffer, won } from "@/lib/domain";
 
 const tab = (on: boolean) => `grid h-11 w-[88px] place-items-center rounded-[10px] text-[16px] font-bold ${on ? "bg-ink text-white" : "text-sub"}`;
 
@@ -40,10 +40,10 @@ export default async function WallPricePage({ params, searchParams }: PageProps<
   return (
     <div>
       <PageHead
-        title={<>이 벽은 4주 <span className="text-brand-strong">{manwon(o.spaceFee)}</span>이 적당해요.</>}
-        sub={draft ? "잰 크기가 맞는지 확인하세요. 가격은 바꿀 수 있어요." : "운영자가 확인한 뒤 광고주에게 보여요."}
+        title={draft ? <>이 벽은 4주 <span className="text-brand-strong">{manwon(o.spaceFee)}</span>이 적당해요.</> : w.name}
+        sub={draft ? "잰 크기가 맞는지 확인하세요. 가격은 바꿀 수 있어요." : w.status === "REVIEW" ? "운영자가 확인하고 있어요. 가격은 지금도 바꿀 수 있어요." : w.address}
         back="/owner"
-        right={draft ? <Stepper steps={OWNER_STEPS} current={1} /> : <Badge tone={WALL_STATUS[w.status].tone}>{WALL_STATUS[w.status].label}</Badge>}
+        right={draft ? undefined : <Badge tone={WALL_STATUS[w.status].tone}>{WALL_STATUS[w.status].label}</Badge>}
       />
       {sp.error && <div className="mb-6"><Notice tone="red">{String(sp.error)}</Notice></div>}
       <div className="flex gap-6 max-lg:flex-col">
@@ -53,10 +53,10 @@ export default async function WallPricePage({ params, searchParams }: PageProps<
           ) : (
             <WallPreview photoUrl={w.photoUrl} photoW={w.photoW} photoH={w.photoH} quad={w.adQuad} showZone className={`!aspect-auto ${photo}`}>
               {tabs}
-              <div className="absolute bottom-5 left-1/2 flex h-[60px] -translate-x-1/2 items-center gap-6 whitespace-nowrap rounded-full bg-ink pl-6 pr-2.5 text-[16px] font-medium text-white max-sm:h-[52px] max-sm:gap-3 max-sm:pl-4 max-sm:text-[14px]">
+              {draft && <div className="absolute bottom-5 left-1/2 flex h-[60px] -translate-x-1/2 items-center gap-6 whitespace-nowrap rounded-full bg-ink pl-6 pr-2.5 text-[16px] font-medium text-white max-sm:h-[52px] max-sm:gap-3 max-sm:pl-4 max-sm:text-[14px]">
                 광고를 걸 자리를 찾았어요
                 <Link href={q({ view: "front" })} scroll={false} className="grid h-10 place-items-center rounded-full bg-brand px-4 text-[15px] font-bold max-sm:h-9 max-sm:px-3 max-sm:text-[13px]">정면으로 보기</Link>
-              </div>
+              </div>}
             </WallPreview>
           )}
           <div className={`rounded-3xl bg-white px-6 py-5 outline outline-2 -outline-offset-2 max-sm:px-4 ${ok && draft ? "outline-brand" : "outline-line"}`}>
@@ -84,13 +84,13 @@ export default async function WallPricePage({ params, searchParams }: PageProps<
           </div>
         </div>
         <Card className="flex h-[640px] w-[488px] shrink-0 flex-col max-lg:h-auto max-lg:w-full">
-          <p className="text-[15px] font-bold">{w.priceAdj ? "정한 가격" : "추천 가격"}</p>
+          <p className="text-[15px] font-bold">{!draft ? "4주에 받는 돈" : w.priceAdj ? "정한 가격" : "추천 가격"}</p>
           <p className="mt-1 flex items-baseline gap-2"><span className="text-[40px] font-bold leading-tight text-brand-strong max-sm:text-[32px]">{won(o.spaceFee)}</span><span className="text-[16px] text-sub">/ 4주</span></p>
-          <p className="text-[15px] text-sub">{TIERS[o.tier].label} {TIERS[o.tier].areaM2}㎡ 기준, 내가 받는 돈</p>
+          <p className="mt-1.5 text-[15px] text-sub">{TIERS[o.tier].label} {TIERS[o.tier].areaM2}㎡ 기준, 내가 받는 돈</p>
           <dl className="mt-4 flex flex-col gap-4 text-[16px]">
             <div className="flex justify-between"><dt className="text-sub">광고주가 내는 돈</dt><dd className="font-bold">{won(o.total)}</dd></div>
-            <div className="flex justify-between"><dt className="text-sub">정할 수 있는 범위</dt><dd className="font-bold">{manwon(wallOffer(w, -PRICE_ADJ_MAX).spaceFee)} – {manwon(wallOffer(w, PRICE_ADJ_MAX).spaceFee)}</dd></div>
-            <div className="flex justify-between"><dt className="text-sub">광고 구역</dt><dd className="font-bold">{w.zoneWidthM} × {w.zoneHeightM}m</dd></div>
+            <div className="flex justify-between"><dt className="text-sub">{draft ? "정할 수 있는 범위" : "바꿀 수 있는 범위"}</dt><dd className="font-bold">{manwon(wallOffer(w, -PRICE_ADJ_MAX).spaceFee)} – {manwon(wallOffer(w, PRICE_ADJ_MAX).spaceFee)}</dd></div>
+            {w.zoneWidthM && w.zoneHeightM && <div className="flex justify-between"><dt className="text-sub">광고 구역</dt><dd className="font-bold">{w.zoneWidthM} × {w.zoneHeightM}m</dd></div>}
           </dl>
           <div className="mt-5 border-t border-line pt-5">
             <div className="flex items-baseline justify-between"><span className="text-[15px] text-sub">4주 노출</span><span className="text-[24px] font-bold">{count(exposure)}회</span></div>
@@ -110,7 +110,7 @@ export default async function WallPricePage({ params, searchParams }: PageProps<
               <>
                 {w.status === "REJECTED" && <Notice tone="red">반려됐어요. {w.reviewNote}</Notice>}
                 {w.status === "REJECTED" && <LinkButton href={`/owner/walls/${w.id}/register`} block>고쳐서 다시 신청</LinkButton>}
-                <PriceAdjust wallId={w.id} base={base.spaceFee} adj={w.priceAdj} max={PRICE_ADJ_MAX} />
+                <PriceAdjust wallId={w.id} base={base.spaceFee} adj={w.priceAdj} max={PRICE_ADJ_MAX} primary />
                 <LinkButton href="/owner" block kind="ghost">홈으로</LinkButton>
               </>
             )}

@@ -1,8 +1,9 @@
+import { UploadButton } from "@/components/UploadButton";
 import { renderFor } from "@/lib/renders";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { IconChevronRight, IconImage } from "@/components/icons";
-import { Badge, LinkButton, PageHead, Empty } from "@/components/ui";
+import { Badge, PageHead, Empty } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
 import { campaigns } from "@/db/schema";
@@ -55,7 +56,7 @@ export default async function AdHome() {
             <p className="text-[24px] font-bold">새 광고 올리기</p>
             <p className="text-[16px] text-sub">파일만 올리면 벽을 추천해요</p>
           </div>
-          <LinkButton href="/ad/new" size="lg" block>광고 파일 올리기</LinkButton>
+          <UploadButton className="inline-flex h-[60px] w-full items-center justify-center rounded-[14px] bg-brand px-5 text-[18px] font-bold text-white hover:bg-brand-strong">광고 파일 올리기</UploadButton>
         </div>
       </div>
     </div>

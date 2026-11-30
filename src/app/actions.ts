@@ -88,7 +88,7 @@ export async function logout() {
 export async function markAllRead() {
   const user = await requireUser();
   await db.update(notifications).set({ read: true }).where(eq(notifications.userId, user.id));
-  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
 }
 
 /* ───────── 광고주 ───────── */

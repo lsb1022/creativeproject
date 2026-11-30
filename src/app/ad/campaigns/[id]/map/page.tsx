@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { PageHead, Stepper } from "@/components/ui";
+import { PageHead } from "@/components/ui";
 import { WallFinder } from "@/components/WallFinder";
 import { db } from "@/db";
 import { campaigns, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { busyWallIds } from "@/lib/availability";
-import { AD_STEPS, addDays, DISTRICT_CENTER, DISTRICTS, isLegal, man } from "@/lib/domain";
+import { addDays, DISTRICT_CENTER, DISTRICTS, isLegal, man } from "@/lib/domain";
 import { offer } from "@/lib/offers";
 
 /** A02-1. 추천 대신 지도에서 직접 벽을 찾는다. */
@@ -20,7 +20,7 @@ export default async function DirectFind({ params }: PageProps<"/ad/campaigns/[i
   const center: [number, number] = c.areaLat && c.areaLng ? [c.areaLat, c.areaLng] : DISTRICT_CENTER[(DISTRICTS as readonly string[]).includes(c.district) ? (c.district as (typeof DISTRICTS)[number]) : DISTRICTS[0]];
   return (
     <div>
-      <PageHead title="지도에서 직접 찾기" sub="지도를 끌어서 범위를 그리면 그 안의 벽을 가까운 순서로 보여드려요." back={`/ad/campaigns/${c.id}/walls`} right={<Stepper steps={AD_STEPS} current={2} />} />
+      <PageHead title="지도에서 직접 찾기" sub="지도를 끌어서 범위를 그리면 그 안의 벽을 가까운 순서로 보여드려요." back={`/ad/campaigns/${c.id}/walls`} />
       <WallFinder
         mode="direct"
         center={center}

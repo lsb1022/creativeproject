@@ -82,3 +82,8 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   dialog[open], dialog::backdrop { animation: none; }
 }
+
+/* 작은 창(Popover): 누른 곳 아래에서 살짝 내려온다 */
+.pop { animation: pop-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top right; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.tossface { font-family: "Tossface", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }

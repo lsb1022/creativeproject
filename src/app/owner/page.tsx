@@ -3,7 +3,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconCalendar, IconImage, IconUser } from "@/components/icons";
+
 import { Badge, LinkButton, Notice, PageHead, Empty } from "@/components/ui";
 import { WallPreview } from "@/components/WallPreview";
 import { db } from "@/db";
@@ -11,10 +11,10 @@ import { bookings, payouts, walls } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { BOOKING_STATUS, fmtLong, fmtRange, man, manwon, TIERS, WALL_STATUS, won } from "@/lib/domain";
 
-function Tile({ icon, label, value, green }: { icon: ReactNode; label: string; value: string; green?: boolean }) {
+function Tile({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex h-[92px] flex-1 items-center gap-4 rounded-[20px] bg-white p-5 max-lg:flex-none">
-      <span className={`grid size-[52px] place-items-center rounded-2xl ${green ? "bg-[#f0faf6] text-[#03b26c]" : "bg-brand-weak text-brand"}`}>{icon}</span>
+      <span className="tossface grid size-[52px] place-items-center rounded-full bg-bg text-[28px] leading-none">{icon}</span>
       <div>
         <p className="text-[14px] font-medium text-sub">{label}</p>
         <p className="mt-0.5 text-[26px] font-bold max-sm:text-[22px]">{value}</p>
@@ -45,9 +45,9 @@ export default async function OwnerHome({ searchParams }: PageProps<"/owner">) {
       {registered && <div className="mb-6"><Notice tone="green">등록 신청을 받았어요. 운영자가 조건을 확인한 뒤 알려드려요.</Notice></div>}
       <div className="flex flex-col gap-5">
         <div className="flex gap-5 max-lg:flex-col max-lg:gap-3">
-          <Tile icon={<IconUser size={26} />} label="신청된 광고를 보게 될 사람" value={seen ? `약 ${man(seen)} 회` : "아직 없어요"} />
-          <Tile green icon={<IconImage size={26} />} label="진행 중인 광고" value={`${running.length}건`} />
-          <Tile icon={<IconCalendar size={26} />} label="받을 돈" value={won(due)} />
+          <Tile icon="👀" label="신청된 광고를 보게 될 사람" value={seen ? `약 ${man(seen)} 회` : "아직 없어요"} />
+          <Tile icon="📢" label="진행 중인 광고" value={`${running.length}건`} />
+          <Tile icon="💰" label="받을 돈" value={won(due)} />
         </div>
         <div className="flex items-start gap-5 max-lg:flex-col max-lg:items-stretch">
           <div className="flex min-w-0 flex-1 flex-col gap-5">
