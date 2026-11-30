@@ -1,3 +1,4 @@
+import { LiveAdPreview } from "@/components/LiveAdPreview";
 import { SizeDialog } from "@/components/SizeDialog";
 import { and, eq } from "drizzle-orm";
 import Link from "next/link";
@@ -37,8 +38,7 @@ export default async function ConditionsPage({ params, searchParams }: PageProps
       <div className="flex gap-6 max-lg:flex-col">
         <Card className="flex w-[520px] shrink-0 flex-col gap-4 max-lg:w-full">
           <div className="grid h-[440px] place-items-center max-lg:h-[300px] rounded-2xl bg-bg">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.fileUrl} alt="" className="max-h-[382px] max-w-[380px] rounded max-lg:max-h-[260px] max-lg:max-w-[70%] shadow-[0_6px_20px_rgba(0,0,0,0.18)]" />
+            <LiveAdPreview src={c.fileUrl} initialLine={c.locationLine} initialUrl={c.qrUrl} className="max-h-[382px] max-w-[380px] max-lg:max-h-[260px] max-lg:max-w-[60vw]" />
           </div>
           <div className="flex items-center justify-between gap-2.5">
             <span className="truncate text-[17px] font-bold">{c.fileName}</span>
