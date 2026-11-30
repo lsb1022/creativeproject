@@ -85,7 +85,9 @@ function Live({ photoUrl, photoW, photoH, quad, adUrl, fracW = 1, fracH = 1, pos
     const zw = Math.hypot(zone[1][0] - zone[0][0], zone[1][1] - zone[0][1]) * Math.max(0.05, 1 - fracW);
     const zh = Math.hypot(zone[3][0] - zone[0][0], zone[3][1] - zone[0][1]) * Math.max(0.05, 1 - fracH);
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
-    setPos([clamp(drag.current.u + (e.clientX - drag.current.x) / zw), clamp(drag.current.v + (e.clientY - drag.current.y) / zh)]);
+    // 화면 전체를 창에 맞춰 키우거나 줄였을 때도 손가락을 그대로 따라가게 한다
+    const z = parseFloat(document.documentElement.style.zoom) || 1;
+    setPos([clamp(drag.current.u + (e.clientX - drag.current.x) / (zw * z)), clamp(drag.current.v + (e.clientY - drag.current.y) / (zh * z))]);
   };
 
   return (

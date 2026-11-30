@@ -48,14 +48,3 @@ body {
 .label {
   @apply mb-2 block text-sm font-medium text-sub;
 }
-
-/* 큰 화면에서는 가운데에 작게 뜨지 않도록 전체를 같은 비율로 키운다 */
-@media (min-width: 1800px) {
-  html { zoom: 1.2; }
-}
-@media (min-width: 2300px) {
-  html { zoom: 1.5; }
-}
-@media (min-width: 3200px) {
-  html { zoom: 2; }
-}

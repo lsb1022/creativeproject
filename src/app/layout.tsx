@@ -10,8 +10,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="h-full">
+    <html lang="ko" className="h-full" suppressHydrationWarning>
       <head>
+        {/* 한 화면(1440 x 972 기준)이 창에 꼭 맞게 전체를 같은 비율로 키우거나 줄인다. 휴대폰과 태블릿 폭에서는 그대로 둔다 */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){function f(){var w=window.innerWidth,h=window.innerHeight,z=1;if(w>=1024){z=Math.min(w/1440,h/972);z=Math.max(0.6,Math.min(2.5,z))}document.documentElement.style.zoom=z}f();window.addEventListener("resize",f)})()` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
