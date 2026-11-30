@@ -127,10 +127,10 @@ async function main() {
     return b;
   }
 
-  const b1 = await book(winter, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/generated/hongdae-main.jpg" });
+  const b1 = await book(winter, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/renders/hongdae-main__haeum-winter.jpg" });
   await db.insert(s.harmonyReviews).values({ bookingId: b1.id, reviewer: admin.name, color: 5, scale: 4, alignment: 5, density: 5, context: 4, total: 92, required: true });
-  await book(sale, walls[3], "HARMONY_REVIEW");
-  const b3 = await book(winter, walls[1], "LIVE", { startDate: addDays(new Date(new Date().toDateString()), -10), harmonyScore: 88, renderUrl: "/generated/hongdae-cross.jpg" });
+  await book(sale, walls[3], "HARMONY_REVIEW", { renderUrl: "/renders/hapjeong-concrete__haeum-sale.jpg" });
+  const b3 = await book(winter, walls[1], "LIVE", { startDate: addDays(new Date(new Date().toDateString()), -10), harmonyScore: 88, renderUrl: "/renders/hongdae-cross__haeum-winter.jpg" });
   await db.insert(s.harmonyReviews).values({ bookingId: b3.id, reviewer: admin.name, color: 4, scale: 5, alignment: 4, density: 5, context: 4, total: 88, required: true });
   await db.update(s.bookings).set({ installer: "마포광고산업" }).where(eq(s.bookings.id, b3.id));
   await db.insert(s.payouts).values({ bookingId: b3.id, ownerId: owner.id, amount: b3.spaceFee, status: "SCHEDULED", dueDate: addDays(b3.endDate, 7) });

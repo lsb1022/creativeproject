@@ -34,7 +34,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/ad
   const fees: [string, number][] = [["공간 이용료", o.spaceFee], ["광고 제작", o.productionFee], ["허가, 설치, 철거", o.permitFee], ["서비스 이용료", o.serviceFee]];
   return (
     <form action={createBooking}>
-      <Pending title="신청하고 있어요" sub="결제를 확인하고 어울림을 먼저 살펴보는 중이에요." />
+      <Pending title="신청하고 있어요" sub="1분쯤 걸려요." steps={["결제 확인", "어울림 살펴보기", "벽에 걸린 모습 그리기"]} />
       <input type="hidden" name="campaignId" value={c.id} />
       <input type="hidden" name="wallId" value={w.id} />
       <input type="hidden" name="posU" value={posU} />

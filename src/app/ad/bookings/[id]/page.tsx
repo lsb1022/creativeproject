@@ -1,3 +1,4 @@
+import { Pending } from "@/components/Pending";
 import { after } from "next/server";
 import { fillRender } from "@/lib/render-ai";
 import { renderFor } from "@/lib/renders";
@@ -69,12 +70,14 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           <div className="mt-5 grid grid-cols-2 gap-5 max-sm:grid-cols-1">
             {review.revisedFileUrl && (
               <form action={respondRevision}>
+                <Pending title="고친 시안으로 바꾸고 있어요" sub="벽에 걸린 모습을 다시 그리는 중이에요. 30초쯤 걸려요." />
                 <input type="hidden" name="bookingId" value={b.id} />
                 <input type="hidden" name="decision" value="accept" />
                 <Button size="lg" block>고친 시안으로 진행</Button>
               </form>
             )}
             <form action={respondRevision} className="space-y-3">
+              <Pending title="새 시안을 올리고 있어요" sub="어울림을 다시 살펴보는 중이에요." />
               <input type="hidden" name="bookingId" value={b.id} />
               <input type="hidden" name="decision" value="reupload" />
               <ImageInput name="file" hint="직접 고친 파일 올리기" />
