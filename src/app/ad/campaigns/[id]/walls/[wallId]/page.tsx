@@ -36,7 +36,7 @@ export default async function WallDetail({ params }: PageProps<"/ad/campaigns/[i
             <Stat tall label="어울림" value={`${o.estHarmony}점`} />
             <Stat tall label="총비용" value={manwon(o.total)} />
           </div>
-          <WallLocation id={w.id} lat={w.lat} lng={w.lng} label={w.name} className="h-60" />
+          <WallLocation id={w.id} lat={w.lat} lng={w.lng} label={w.name} address={w.address} road={!w.address.endsWith("일대")} className="h-60" />
           {o.overBudget && <p className="rounded-xl bg-danger-weak px-4 py-3 text-[15px] font-bold text-danger">예산보다 {manwon(o.total - c.budget)} 높아요</p>}
           {o.size.shrunk && <p className="text-[14px] text-[#c96a00]">벽 구역과 허가 기준에 맞춰 크기를 줄였고, 값도 {manwon(o.discount)} 내렸어요.</p>}
           <div className="mt-auto flex flex-col gap-4">
