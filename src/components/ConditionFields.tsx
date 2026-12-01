@@ -62,7 +62,7 @@ export function ConditionFields(p: Props) {
       <section>
         <div className="mb-2.5 flex items-baseline gap-2 max-lg:flex-col max-lg:gap-1">
           <h2 className="text-[20px] font-bold">가게 위치 안내</h2>
-          <span className="text-[14px] text-mute">넣고 싶을 때만 적어요. 적으면 광고 아래에 같이 들어가요</span>
+          <span className="text-[14px] text-mute">선택사항</span>
         </div>
         <div className="flex gap-3 max-sm:flex-col">
           <label className="flex h-14 flex-[418] items-center max-sm:flex-none gap-2.5 rounded-xl bg-bg px-4">
