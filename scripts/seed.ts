@@ -154,7 +154,7 @@ async function main() {
     }).returning();
     made.push(c);
   }
-  const [nescafe, sony, parship, cool, foodo, dhl] = made;
+  const [, sony, parship, cool, foodo, dhl] = made;
 
   async function book(c: s.Campaign, w: s.Wall, status: s.BookingStatus, opts: { startDate?: Date; harmonyScore?: number; renderUrl?: string } = {}) {
     const size = adSize(c.sizeTier, c.fileW, c.fileH, w);
@@ -175,12 +175,11 @@ async function main() {
 
   const today = new Date(new Date().toDateString());
   const review = async (id: string, n: [number, number, number, number, number], total: number) => { await db.insert(s.harmonyReviews).values({ bookingId: id, reviewer: admin.name, color: n[0], scale: n[1], alignment: n[2], density: n[3], context: n[4], total, required: true }); };
-  const b1 = await book(nescafe, walls[0], "OWNER_REVIEW", { harmonyScore: 92, renderUrl: "/renders/hongdae-main__nescafe.jpg" });
-  await review(b1.id, [5, 4, 5, 5, 4], 92);
+  // 처음에는 건물주가 수락할 광고가 없다. 시연에서 광고주가 신청하면 그때 생긴다
   await book(parship, walls[3], "HARMONY_REVIEW", { renderUrl: "/renders/hapjeong-concrete__parship.jpg" });
   // 광고 중인 것 셋
   const live: [s.Campaign, number, string, number, number][] = [[sony, 1, "hongdae-cross__sony", -10, 88], [foodo, 4, "sangsu-white__foodography", -5, 90], [dhl, 5, "mangwon-tile__dhl", -17, 86]];
-  let b3 = b1;
+  let b3: s.Booking | undefined;
   for (const [c, wi, r, d, score] of live) {
     const b = await book(c, walls[wi], "LIVE", { startDate: addDays(today, d), harmonyScore: score, renderUrl: `/renders/${r}.jpg` });
     await review(b.id, [4, 5, 4, 5, 4], score);
@@ -195,10 +194,9 @@ async function main() {
   await db.insert(s.payouts).values({ bookingId: b4.id, ownerId: walls[2].ownerId, amount: b4.spaceFee, status: "PAID", dueDate: addDays(b4.endDate, 7) });
 
   await db.insert(s.notifications).values([
-    { userId: owner.id, text: "NESCAFÉ 광고 요청이 도착했어요. 어울림 심사 92점으로 통과했어요.", href: `/owner/requests/${b1.id}` },
-    { userId: advertiser.id, text: "홍대입구역 교차로 건물에서 SONY 광고가 시작됐어요.", href: `/ad/bookings/${b3.id}` },
+    { userId: advertiser.id, text: "홍대입구역 교차로 건물에서 SONY 광고가 시작됐어요.", href: `/ad/bookings/${b3!.id}` },
   ]);
-  console.log("seeded: users 4, walls 12, campaigns 6, bookings 6");
+  console.log("seeded: users 4, walls 12, campaigns 6, bookings 5");
 }
 
 main().then(() => process.exit(0));
