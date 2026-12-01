@@ -136,7 +136,7 @@ async function main() {
   });
 
   // 예시 광고. 받은 광고 파일 여섯 장을 그대로 쓴다
-  const start = addDays(new Date(new Date().toDateString()), 49);
+  const start = addDays(new Date(new Date().toDateString()), 84);
   const AD_SEEDS = [
     ["nescafe", "NESCAFÉ", "식음료", "홍대입구역", "", ""],
     ["sony", "SONY", "IT, 서비스", "홍대입구역", "", ""],
