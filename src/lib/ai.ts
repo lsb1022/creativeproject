@@ -160,7 +160,7 @@ export async function scoreHarmony(composite: Buffer, ad: Buffer): Promise<AiRev
     `첫 사진은 건물 벽에 광고를 걸었을 때의 모습이고, 둘째 사진은 광고 시안이다.
 이 광고가 건물과 거리에 어울리는지 다섯 항목을 1~5점으로 채점하라 (5가 가장 좋다).
 ${HARMONY_ITEMS.map((i) => `- ${i.key}: ${i.label}. ${i.hint}`).join("\n")}
-required 는 광고 시안에 가게 위치를 알리는 문구와 QR 코드가 둘 다 보이면 true 다.
+required 는 광고가 건물 자체 간판으로 오해되지 않고, 하나의 광고판 틀 안에 들어가는 시안이면 true 다. 위치 문구나 QR 코드는 없어도 된다.
 note 에는 가장 아쉬운 점과 고칠 방법을 한국어 한 문장으로 적는다. 엄격하게 채점한다. 원색 세일 전단처럼 건물을 가리는 광고는 낮게 준다.`,
     "record_harmony",
     {

@@ -35,7 +35,7 @@ export function ScoreCard({ items, initial, initialRequired, initialNote, pass }
         <label className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-[10px] px-3.5 py-2 ${required ? "bg-[#f0faf6] text-[#029359]" : "bg-bg text-body"}`}>
           <input type="checkbox" name="required" checked={required} onChange={(e) => setRequired(e.target.checked)} className="size-5 accent-[#03b26c]" />
           <span className="text-[15px] font-bold">필수 조건</span>
-          <span className="ml-auto text-right text-[13px] font-medium">위치 문구, QR, 공통 틀, 간판과 분리</span>
+          <span className="ml-auto text-right text-[13px] font-medium">광고판 틀, 건물 간판과 구분</span>
         </label>
         <div className={`flex h-11 items-center justify-between rounded-[10px] px-3.5 text-[15px] ${!done ? "bg-bg text-sub" : ok ? "bg-brand-weak text-brand-strong" : "bg-danger-weak text-danger"}`}>
           <span>합계</span>
