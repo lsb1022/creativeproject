@@ -8,14 +8,14 @@ import { Map } from "./Map";
 const tab = (on: boolean) => `grid h-8 place-items-center rounded-lg px-3 text-[13px] font-bold ${on ? "bg-ink text-white" : "text-sub"}`;
 
 /** 거리뷰를 그 건물 쪽으로 돌려 띄운다. 가까운 곳부터 넓혀 가며 찍힌 자리를 찾고, 없으면 onNone 을 부른다. */
-function openRoadview(kakao: any, box: HTMLElement, lat: number, lng: number, label: string, onNone: () => void) {
+function openRoadview(kakao: any, box: HTMLElement, lat: number, lng: number, label: string, onNone: () => void, known?: number | null, onFound?: (panoId: number) => void) {
   box.innerHTML = "";
   const pos = new kakao.maps.LatLng(lat, lng);
   const view = new kakao.maps.Roadview(box);
   const client = new kakao.maps.RoadviewClient();
   const radii = [40, 90, 180, 320];
-  const find = (i: number) => client.getNearestPanoId(pos, radii[i], (panoId: number | null) => {
-    if (!panoId) return i + 1 < radii.length ? find(i + 1) : onNone();
+  const show = (panoId: number) => {
+    onFound?.(panoId);
     view.setPanoId(panoId, pos);
     kakao.maps.event.addListener(view, "init", () => {
       // 찍힌 자리에서 건물 쪽을 바라보고, 건물 전체가 들어오게 가장 넓게, 올려다본다 (카카오 로드뷰는 tilt 가 음수일 때 위를 본다)
@@ -31,8 +31,14 @@ function openRoadview(kakao: any, box: HTMLElement, lat: number, lng: number, la
       ov.setAltitude(9);
       ov.setMap(view);
     });
+  };
+  const find = (i: number) => client.getNearestPanoId(pos, radii[i], (panoId: number | null) => {
+    if (!panoId) return i + 1 < radii.length ? find(i + 1) : onNone();
+    show(panoId);
   });
-  find(0);
+  // 작은 창에서 이미 찾은 지점이 있으면 큰 창도 같은 지점을 쓴다
+  if (known) show(known);
+  else find(0);
 }
 
 /**
@@ -45,15 +51,16 @@ export function WallLocation({ id, lat, lng, label, address, road: canRoad = tru
   const [none, setNone] = useState(!canRoad);
   const [big, setBig] = useState(false);
   const [ready, setReady] = useState(false);
+  const pano = useRef<number | null>(null);
   const el = useRef<HTMLDivElement>(null), bigEl = useRef<HTMLDivElement>(null);
   useEffect(() => { loadKakao().then((k) => { setKakao(k); setReady(true); }); }, []);
   useEffect(() => {
     if (!road || !kakao || !el.current) return;
-    openRoadview(kakao, el.current, lat, lng, label, () => { setNone(true); setRoad(false); });
+    openRoadview(kakao, el.current, lat, lng, label, () => { setNone(true); setRoad(false); }, null, (id) => { pano.current = id; });
   }, [road, kakao, lat, lng, label]);
   useEffect(() => {
     if (!big || !kakao || !bigEl.current) return;
-    openRoadview(kakao, bigEl.current, lat, lng, label, () => setBig(false));
+    openRoadview(kakao, bigEl.current, lat, lng, label, () => setBig(false), pano.current);
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setBig(false); };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
